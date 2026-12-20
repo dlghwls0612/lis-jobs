@@ -610,6 +610,15 @@ CONTEXT_PARAMS = _PAGE_PARAMS_LC | {
 }
 
 
+def is_self_link(url, page_urls):
+    """목록 화면 자신을 가리키는 링크(분류 탭·'#none' 등)는 공고가 아니다(부천시청 NAS 2026-12-20
+    '부천시채용공고(채용시험)' = 목록 주소#none). '#/bbs/…'·'#!…' 같은 화면 경로(SPA 상세)는 예외."""
+    base, _, frag = (url or "").partition("#")
+    if frag.startswith(("/", "!")):
+        return False
+    return canon_url(base) in {canon_url(u.partition("#")[0]) for u in page_urls}
+
+
 def canon_url(url):
     """공고 '식별용' 정규 URL — 목록·검색 문맥 파라미터를 떼어낸 형태.
     사이트에 저장·표시하는 링크(job.url)는 원본 그대로 두고, 중복제거·id·firstSeen·

@@ -183,5 +183,11 @@ check("부품 없음: pdf 건너뜀", A.text_from_bytes(b"%PDF-1.4 x"), ("pdf", 
 check("부품 없음: 글자 인식 건너뜀", A.ocr_bytes(b"\xff\xd8\xff" + b"\0" * 100), None)
 A.olefile, A.pypdf, A._TES_OK = saved
 
+# ── 목록 화면 자신을 가리키는 링크(부천시청 NAS 2026-12-20) ──────────
+LU = "https://www.bucheon.go.kr/site/program/board/basicboard/list?boardtypeid=26756&menuid=148002004001"
+check("목록 자신 링크('#none')는 공고 아님", P.is_self_link(LU + "#none", {LU}), True)
+check("SPA 상세 경로('#/bbs/…')는 공고", P.is_self_link("https://lib.example.kr/main.do#/bbs/view/12", {"https://lib.example.kr/main.do"}), False)
+check("다른 주소는 공고", P.is_self_link("https://www.bucheon.go.kr/site/program/board/basicboard/view?boardtypeid=26756&idx=9", {LU}), False)
+
 print(f"\n{'실패 ' + str(len(fails)) + '건' if fails else '전부 통과'}")
 sys.exit(1 if fails else 0)

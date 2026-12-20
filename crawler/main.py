@@ -256,8 +256,19 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         t = "".join(ch for ch in t if ch.isalnum())
         return group + "T:" + hashlib.md5((t + "|" + (j.get("deadline") or "")).encode("utf-8")).hexdigest()[:10]
 
+    def _tkey0(group, j):
+        """제목만의 열쇠 — 한 포털은 마감일이 있고 다른 포털은 없어도 같은 공고로 보도록(CJ 메타데이터 공고:
+        사람인판 마감 없음·잡코리아판 2027-02-06 → 제목+마감일 열쇠가 달라 날마다 NEW, 2026-12-20).
+        짧고 흔한 제목('기간제 근로자 채용 공고')은 다른 공고와 겹치므로 15자 이상일 때만."""
+        t = re.sub(r"\[[^\]]{1,20}\]", "", j.get("title") or "")
+        t = "".join(ch for ch in t if ch.isalnum())
+        if len(t) < 15:
+            return None
+        return group + "T0:" + hashlib.md5(t.encode("utf-8")).hexdigest()[:10]
+
     # 같은 공고가 날마다 다른 포털 링크로 대표되면(사람인↔잡코리아) 링크로는 못 알아본다 → 제목+마감일로도 본다
     prev_tkeys = {_tkey("R" if j.get("region") == records.REGION else "L", j) for j in prev_jobs}
+    prev_tkeys0 = {_tkey0("R" if j.get("region") == records.REGION else "L", j) for j in prev_jobs} - {None}
     prev_first = {}
     for j in prev_jobs:
         f = j.get("firstSeen") or (j.get("scrapedAt") or "")[:10]
@@ -293,6 +304,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     work = list(sources)
     retried = set()
     attach.reset_budget()
+    cand_urls_today = set()   # 오늘 어느 소스에서든 후보로 본 공고(걸러진 것 포함) — 포털 유지 판단용
     for i, s in enumerate(work):
         # 시간 상한 초과: 남은 소스는 손대지 않고 '수집 실패'로 넘겨 이전 목록을 재사용시킨다
         # (중간에 그냥 끊으면 남은 도서관들의 공고가 그날 통째로 사라짐)
@@ -343,6 +355,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         # 이 쪽이 이미 오래된 글까지 내려갔거나 새 후보가 안 나오면 즉시 중단(요청 절약).
         seen_cand = {c["url"] for c in cands}
         pages_used, page_urls = 1, {src_url}
+        list_html0 = html   # 첫 쪽 — 본문 확인은 이것과 비교(쪽 넘김 뒤 html 은 마지막 쪽)
         last_sig = tuple(sorted(parsers.listing_dates(html)))
         max_pages = s.get("pages", MAX_PAGES)
         while (len(cands) < MAX_CANDS and pages_used < max_pages
@@ -367,7 +380,9 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             last_sig = sig
             seen_cand.update(c["url"] for c in fresh)
             cands += fresh
-        cands = cands[:MAX_CANDS]
+        # 목록 화면 자신을 가리키는 링크(분류 탭 등)는 공고가 아니다
+        cands = [c for c in cands if not parsers.is_self_link(c["url"], page_urls)][:MAX_CANDS]
+        cand_urls_today.update(parsers.canon_url(c["url"]) for c in cands)
         kept = 0
         details_used = 0
         body_used = 0       # 제목에 직무가 없는 기관 공채의 본문 확인(상세 상한과 따로)
@@ -415,7 +430,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
                         dhtml = fetchmod.fetch(c["url"], s["engine"], settings)
                     except Exception:
                         continue
-                    if not parsers.body_has_library_job(dhtml, html):
+                    if not parsers.body_has_library_job(dhtml, list_html0):
                         dhtml = None
                         continue
                 elif not any(k in title for k in parsers.SARAMIN_LIB_TITLE_WORDS):
@@ -542,7 +557,10 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
                            f"목록엔 공고 행 {len(rows)}개인데 후보 {len(cands)}개 — 파서 점검 필요"))
             print(f"    ⚠ 목록엔 공고 {len(rows)}행인데 후보 {len(cands)}건 — 파서 점검 필요")
         # 접속은 됐으나 후보 0건인데 직전엔 유효 공고가 있었으면 = 홈페이지 구조 변경 의심
-        prev_live = sum(1 for j in prev_by_sid.get(s["id"], []) if _live(j))
+        # 어제 목록 중 오늘 규칙으로 공고가 아닌 것(목록 자신 링크·결과글)은 세지 않는다(부천시청 2026-12-20)
+        prev_live = sum(1 for j in prev_by_sid.get(s["id"], []) if _live(j)
+                        and not parsers.is_self_link(j.get("url", ""), {src_url})
+                        and not classify.is_result_post(j.get("title", ""), settings))
         if len(cands) == 0 and prev_live:
             failures.append({"id": s["id"], "name": s["name"], "reason": "empty"})
         # 후보는 나오는데 최종 수집이 0이 된 경우 — 위 '구조변경 의심'이 못 잡는 사각지대다.
@@ -551,6 +569,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         # (첨부·그림에서 마감일을 처음 읽어 이미 마감된 공고가 빠지는 경우 — 구로·고덕·아현 2026-12-20).
         elif kept == 0 and prev_live and any(
                 _live(j) and parsers.canon_url(j.get("url", "")) not in expired_urls
+                and not classify.is_result_post(j.get("title", ""), settings)   # 어제 목록의 결과글(옛 규칙)은 빼고
                 for j in prev_by_sid.get(s["id"], [])):
             dropped.append({"id": s["id"], "name": s["name"],
                             "prev": prev_live, "cands": len(cands)})
@@ -641,9 +660,17 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     # 수집 실패/구조변경 의심 소스: 직전 수집분(아직 유효한 것)을 임시로 그대로 재사용
     failed_ids = {f["id"] for f in failures}
     reused = 0
+    src_url_by_id = {s["id"]: _expand_url(s["url"]) for s in sources}
     for fid in failed_ids:
         for j in prev_by_sid.get(fid, []):
             if not _live(j):
+                continue
+            # 재사용 전에도 오늘 규칙 — 목록 자신 링크(분류 탭)·재작년 이전 제목은 공고가 아니다
+            # (부천시청 '부천시채용공고(채용시험)'가 재사용으로 되살아남, 2026-12-20)
+            if parsers.is_self_link(j.get("url", ""), {src_url_by_id.get(fid, "")}):
+                continue
+            pty2 = parsers.title_year(j.get("title", ""))
+            if pty2 and pty2 < _now().year - 1:
                 continue
             # 결과공고는 재사용 대상에서도 뺀다. 필터를 빠져나가 한 번 들어온 결과공고가
             # 수집 실패가 이어지는 동안 안전만료(기본 20일)까지 계속 되살아났다
@@ -660,6 +687,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     portal_sids = {s["id"] for s in sources if s["parser"] == "saramin"}
     today_urls = {parsers.canon_url(u) for j in jobs for u in _urls(j)}
     today_tk = {_tkey("R" if j.get("region") == records.REGION else "L", j) for j in jobs}
+    today_tk0 = {_tkey0("R" if j.get("region") == records.REGION else "L", j) for j in jobs} - {None}
     carried = 0
     for p in prev_jobs:
         sid = p.get("sid", "")
@@ -667,10 +695,21 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             continue
         if not p.get("deadline") or classify.is_expired(p["deadline"]) or p.get("carried", 0) >= 2:
             continue
-        if classify.is_result_post(p.get("title", ""), settings):
+        # 오늘 규칙으로 다시 거른다 — 어제 목록(옛 규칙)에 있던 학원 공고가 '안 보였다'는 이유로 되살아났다
+        # (사람인 '수학·영어 학습관리 선생님', NAS 2026-12-20 14:26). 오늘 후보로 보고 거른 공고도 유지하지 않는다.
+        ptitle = p.get("title", "")
+        if classify.is_result_post(ptitle, settings):
             continue
         grp = "R" if p.get("region") == records.REGION else "L"
-        if any(parsers.canon_url(u) in today_urls for u in _urls(p)) or _tkey(grp, p) in today_tk:
+        if grp == "L" and parsers.portal_lib_excluded(ptitle):
+            continue
+        pty = parsers.title_year(ptitle)
+        if pty and pty < _now().year - 1:
+            continue
+        if any(parsers.canon_url(u) in cand_urls_today for u in _urls(p)):
+            continue
+        if any(parsers.canon_url(u) in today_urls for u in _urls(p)) or _tkey(grp, p) in today_tk \
+                or (_tkey0(grp, p) and _tkey0(grp, p) in today_tk0):
             continue
         j = dict(p)
         j["carried"] = p.get("carried", 0) + 1
@@ -700,10 +739,12 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         # 병합으로 대표가 바뀐 공고도 가장 이른 '처음 본 날'을 갖게(안전만료 기준이 매일 밀리지 않게)
         j["firstSeen"] = min([j.get("firstSeen") or today_str] + [_first_seen(c) for c in cans])
         tk = _tkey(grp, j)
+        tk0 = _tkey0(grp, j)
         seen_before = (any(c in base for c in cans) or any(_hkey(grp, c) in prev_seen for c in cans)
-                       or tk in prev_tkeys or tk in prev_seen)
+                       or tk in prev_tkeys or tk in prev_seen
+                       or (tk0 is not None and (tk0 in prev_tkeys0 or tk0 in prev_seen)))
         j["isNew"] = bool(base) and not seen_before
-        for k in [_hkey(grp, c) for c in cans] + [tk]:
+        for k in [_hkey(grp, c) for c in cans] + [tk] + ([tk0] if tk0 else []):
             if k not in seen or j["firstSeen"] < seen[k]:
                 seen[k] = j["firstSeen"]
 
