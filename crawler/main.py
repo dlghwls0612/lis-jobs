@@ -393,6 +393,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             # 결과공고 판정어('합격자')가 잘려 나가면 필터를 빠져나간다(광명 '서류전형 합…').
             # 잘린 제목만으로 이미 결과공고면 열지 않는다(상세 진입 상한을 아낌)
             dhtml = None
+            pre_dl = pre_start = None   # 본문 확인 때 첨부에서 이미 읽은 마감·시작
             if parsers.is_truncated(c["title"]) and details and not is_saramin and not api \
                     and details_used < DETAIL_CAP \
                     and not classify.is_result_post(c["title"], settings):
@@ -431,8 +432,20 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
                     except Exception:
                         continue
                     if not parsers.body_has_library_job(dhtml, list_html0):
-                        dhtml = None
-                        continue
+                        # 본문이 공고문 첨부·그림뿐이면 그것까지 읽어 사서·도서관 자리를 확인한다
+                        # (서초문화재단 '직원 채용 공고' — 공고문이 그림 7장이라 24일 내내 못 잡고 '직접 수집 누락' 경고만, 2026-12-20).
+                        # 안전만료가 지난 옛 글은 어차피 빠지므로 읽지 않는다.
+                        lib_hit = False
+                        if not classify.is_safety_expired(c["posted"] or _first_seen(parsers.canon_url(c["url"])), settings):
+                            try:
+                                lib_hit, pre_dl, pre_start = attach.library_job_in_files(
+                                    dhtml, c["url"], settings, c["posted"])
+                            except Exception:
+                                lib_hit = False
+                        if not lib_hit:
+                            dhtml = None
+                            continue
+                        print(f"    ▸ 첨부·그림에서 사서·도서관 자리 확인: {title[:40]}")
                 elif not any(k in title for k in parsers.SARAMIN_LIB_TITLE_WORDS):
                     body_url = parsers.saramin_detail_url(c["url"])
                     if not (details and body_url and details_used < DETAIL_CAP):
@@ -479,6 +492,9 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             # 본문에도 제목에도 마감일이 없으면 첨부(hwpx·hwp·pdf·그림)와 본문에 걸린 외부 접수 페이지에서 찾는다.
             # 공고문을 첨부로만 올리는 곳(중랑 hwpx·고덕 hwp·구로·아현 그림·종로문화재단 인크루트)은
             # 마감일 없이 안전만료까지 남아, 이미 마감된 공고가 열린 공고로 보였다(2026-12-20).
+            if deadline is None and pre_dl:
+                deadline, open_start = pre_dl, open_start or pre_start
+                print(f"    ▸ 마감일 {pre_dl} ← 사서 자리 확인 때 읽은 첨부·그림: {title[:40]}")
             # 목록을 데이터(API)로 받는 소스는 상세를 열지 않으므로(중랑문화재단) 여기서 브라우저로 연다.
             # 게시 뒤 안전만료 기간이 이미 지난 옛 글은 어차피 빠지므로 판독하지 않는다(시간 보호).
             if deadline is None and title_dl is None and details and not is_saramin \

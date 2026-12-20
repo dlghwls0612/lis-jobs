@@ -470,3 +470,53 @@ def find_deadline(dhtml, url, title, engine, settings, posted=None):
     finally:
         cl.close()
     return None, None, None
+
+
+def _lib_hits_text(text):
+    """글자에서 사서·도서관 자리 단서 수(본문 확인과 같은 기준 — '사서 자격' 같은 말은 뺀다)."""
+    t = parsers._LIB_BODY_FALSE_RE.sub(" ", text or "")
+    return len(parsers._LIB_BODY_RE.findall(t))
+
+
+def library_job_in_files(html, url, settings, posted=None, need=2):
+    """본문이 공고문 첨부·그림뿐인 기관 공채(서초문화재단 '직원 채용 공고' — 공고문이 그림 7장, 2026-12-20)에서
+    첨부 글자·그림 글자 인식으로 사서·도서관 자리를 센다 → (자리 있음?, 마감, 시작).
+    같은 글자에서 마감일도 읽어 두어 나중에 다시 내려받지 않게 한다. 단서가 need 개 모이면 바로 멈춘다."""
+    if _budget["left"] <= 0:
+        return False, None, None
+    _budget["left"] -= 1
+    files = find_files(html or "", url)
+    texts, hits = [], 0
+    cl = httpx.Client(headers={"User-Agent": UA}, timeout=30, follow_redirects=True,
+                      verify=getattr(fetchmod, "_SSL", False))
+    try:
+        try:
+            cl.get(_ascii(url))
+        except Exception:
+            pass
+        for name, fu, kind in [f for f in files if f[2] == "text"][:MAX_FILES]:
+            k, t = text_from_bytes(_download(cl, fu, url))
+            if t:
+                texts.append(t)
+                hits += _lib_hits_text(t)
+            if hits >= need:
+                break
+        if hits < need and ocr_ready():
+            imgs = [fu for _, fu, kind in sorted(files, key=lambda f: f[0]) if kind == "img"]
+            if not imgs:
+                imgs = find_images(html or "", url)
+            for iu in imgs[:4]:
+                b = _download(cl, iu, url)
+                if not b or len(b) < MIN_IMAGE_BYTES or text_from_bytes(b)[0] != "img":
+                    continue
+                t = ocr_bytes(b) or ""
+                texts.append(t)
+                hits += _lib_hits_text(t)
+                if hits >= need:
+                    break
+    finally:
+        cl.close()
+    if hits < need:
+        return False, None, None
+    dl, st = deadline_from_text("\n".join(texts), posted)
+    return True, dl, st

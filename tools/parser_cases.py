@@ -183,6 +183,38 @@ check("부품 없음: pdf 건너뜀", A.text_from_bytes(b"%PDF-1.4 x"), ("pdf", 
 check("부품 없음: 글자 인식 건너뜀", A.ocr_bytes(b"\xff\xd8\xff" + b"\0" * 100), None)
 A.olefile, A.pypdf, A._TES_OK = saved
 
+# ── 본문이 공고문 첨부·그림뿐인 기관 공채의 사서 자리 확인(서초문화재단 2026-12-20) ──────────
+check("첨부 글자 사서·도서관 단서 수", A._lib_hits_text("모집분야: 개관시간연장사서 9명 / 근무지: 서초구립반포도서관"), 2)
+check("첨부 글자 '신체검사서'는 단서 아님(돌봄교사 공고)", A._lib_hits_text("신체검사서 또는 건강검진통보서 1부, 채용 신체 검사서"), 0)
+check("첨부 글자 '공사서·사서 자격'은 단서 아님", A._lib_hits_text("공사서 제출, 사서 자격증 소지자 우대"), 0)
+def _hwpx(lines):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("mimetype", "application/hwp+zip")
+        z.writestr("Contents/section0.xml",
+                   '<?xml version="1.0" encoding="UTF-8"?>'
+                   '<hs:sec xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" '
+                   'xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph">'
+                   + "".join('<hp:p><hp:run><hp:t>' + x + '</hp:t></hp:run></hp:p>' for x in lines) + '</hs:sec>')
+    return b.getvalue()
+_saved2 = (A.find_files, A._download, dict(A._budget))
+_doc = {"u": b""}
+A.find_files = lambda h, u: [("(공고) 직원 채용 공고.hwpx", "http://127.0.0.1:9/f", "text")]
+A._download = lambda cl, u, ref: _doc["u"]
+A.reset_budget()
+_doc["u"] = _hwpx(["모집분야: 개관시간연장사서 9명", "근무지: 서초구립반포도서관",
+                   "접수기간: " + str(Y) + ". 12. 15.(화) ~ 12. 24.(목) 18:00"])
+check("첨부에 사서 자리 → 인정·마감 함께 읽음",
+      A.library_job_in_files("<div>첨부 참조</div>", "http://127.0.0.1:9/v", {}), (True, f"{Y}-12-24", f"{Y}-12-15"))
+_doc["u"] = _hwpx(["모집분야: 공연기획 1명", "근무지: 서초문화예술회관",
+                   "접수기간: " + str(Y) + ". 12. 15.(화) ~ 12. 24.(목) 18:00"])
+_tes = A._TES_OK
+A._TES_OK = False
+check("첨부에 사서 자리 없음 → 불인정", A.library_job_in_files("<div>첨부 참조</div>", "http://127.0.0.1:9/v", {})[0], False)
+A._TES_OK = _tes
+A.find_files, A._download = _saved2[0], _saved2[1]
+A._budget.clear(); A._budget.update(_saved2[2])
+
 # ── 목록 화면 자신을 가리키는 링크(부천시청 NAS 2026-12-20) ──────────
 LU = "https://www.bucheon.go.kr/site/program/board/basicboard/list?boardtypeid=26756&menuid=148002004001"
 check("목록 자신 링크('#none')는 공고 아님", P.is_self_link(LU + "#none", {LU}), True)
