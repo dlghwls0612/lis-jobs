@@ -27,13 +27,7 @@ LOCAL_CODE = "I000,B000"
 DETAIL_CAP = 25
 
 # 도서관 탭 오탐 배제어('사서함'·'구사서울'·영어도서관/학원·영업 포함)
-_LIB_FACILITY_EXCLUDES = (
-    "미화", "청소", "경비", "방호", "조리", "취사", "운전", "셔틀", "주차",
-    "베이커리", "바리스타", "카페", "제과", "제빵", "물류", "택배", "배달",
-    "영업", "판매", "매장", "텔레마케터", "상담원", "인테리어",
-    "영어도서관", "영어학원", "어학원", "영어 학원", "리딩", "영어대화",
-    "파트너 모집", "유치", "프리랜서",
-)
+_LIB_FACILITY_EXCLUDES = lib_parsers.PORTAL_LIB_EXCLUDES   # 사람인과 공용(parsers.py)
 _SASEO_FALSE_RE = re.compile(r"(?:공|회|구|복|인|감|행|입|심|조|수|문)사서|사서(?:비스|울|함|류|지)")
 _LIB_STRONG_WORDS = ("도서관", "개관연장", "개관시간 연장", "순회사서", "자료실", "열람실",
                      "작은도서관", "북큐레이터", "문헌정보", "도서정보", "사서")
@@ -260,7 +254,12 @@ def crawl_jobkorea_library(lib_settings, rec_settings, keywords=None):
             if deadline and lib_classify.is_expired(deadline):
                 continue
 
-            disp = f"[{corp}] {title}" if corp and corp != "기관명 미확인" and corp not in title else title
+            # 원제목에 이미 회사명이 있으면 '[회사]'를 또 붙이지 않는다('[㈜데이터클립] [채용] (주)데이터클립 …' 2026-12-20)
+            base_t = lib_parsers.clean_display_title(title) or title
+            corp_n = re.sub(r"\(주\)|㈜|주식회사|\(재\)|재단법인|\s", "", corp or "")
+            title_n = re.sub(r"\(주\)|㈜|주식회사|\(재\)|재단법인|\s", "", base_t)
+            has_corp = bool(corp_n) and corp_n in title_n
+            disp = f"[{corp}] {base_t}" if corp and corp != "기관명 미확인" and not has_corp else base_t
             jobs.append({
                 "region": region,
                 "district": district,

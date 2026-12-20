@@ -55,9 +55,18 @@ def fetch_httpx(url, timeout, ua, retries):
                 r.raise_for_status()
                 # 인코딩 자동 보정(euc-kr 사이트 대비) — httpx에는 requests의
                 # apparent_encoding 이 없으므로 본문 meta charset 을 직접 읽는다.
-                if not r.encoding or r.encoding.lower() in ("iso-8859-1", "ascii"):
-                    m = re.search(rb'charset=["\']?([\w-]+)', r.content[:2048].lower())
-                    r.encoding = m.group(1).decode("ascii", "ignore") if m else "utf-8"
+                # 응답 머리글에 charset 이 없으면 httpx 는 utf-8 로 풀어 버린다 → euc-kr 사이트
+                # (동대문구시설관리공단 등)가 통째로 깨져 24일 내내 후보 0건이었다(2026-12-20).
+                # 머리글에 charset 이 없거나, 풀린 글에 깨진 글자(U+FFFD)가 많으면 본문 meta charset 을 따른다.
+                declared = re.search(r"charset=([\w-]+)", r.headers.get("content-type", "").lower())
+                meta = re.search(rb'charset=["\']?([\w-]+)', r.content[:4096].lower())
+                meta_enc = meta.group(1).decode("ascii", "ignore") if meta else None
+                if meta_enc in ("euc-kr", "euckr", "ks_c_5601-1987", "x-windows-949"):
+                    meta_enc = "cp949"                       # euc-kr 의 상위 집합(확장 한글 포함)
+                if not declared or declared.group(1) in ("iso-8859-1", "ascii"):
+                    r.encoding = meta_enc or "utf-8"
+                elif meta_enc and r.text.count(chr(0xFFFD)) > 20:
+                    r.encoding = meta_enc
                 return r.text
         except Exception as e:
             last = e

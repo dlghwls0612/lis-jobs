@@ -7,6 +7,7 @@ region="기록관리" 탭에 넣는다. 그래서 도서관 쪽의 안전장치(
 NEW 표시 · 안전만료 · 건강검진)를 기록관리 공고도 그대로 받는다.
 """
 import re
+import time
 from pathlib import Path
 
 import yaml
@@ -90,6 +91,15 @@ def fetch_shared():
     return shared
 
 
+def _twice(call):
+    """일시 접속 실패(사람인 12-18 등)는 잠깐 쉬고 한 번 더."""
+    try:
+        return call()
+    except Exception:
+        time.sleep(5)
+        return call()
+
+
 def collect(settings, shared=None):
     """기록관리 통합 소스를 차례로 수집. 반환: [(sid, name, jobs)] — jobs 가 None 이면 예외로 수집 실패."""
     sh = shared if shared is not None else {}
@@ -99,7 +109,7 @@ def collect(settings, shared=None):
             out.append((sid, name, None))
             continue
         try:
-            raw = fn(settings, sh)
+            raw = _twice(lambda: fn(settings, sh))
         except Exception as e:
             print(f"  ✗ [기록관리] {name}: 수집 실패 ({str(e)[:50]})")
             out.append((sid, name, None))
@@ -121,7 +131,7 @@ def collect_library_portals(lib_settings, rec_settings, shared=None, only=None):
             out.append((sid, name, None))
             continue
         try:
-            got = fn(lib_settings, rec_settings, sh)
+            got = _twice(lambda: fn(lib_settings, rec_settings, sh))
         except Exception as e:
             print(f"  ✗ [도서관·통합] {name}: 수집 실패 ({str(e)[:50]})")
             out.append((sid, name, None))
@@ -147,11 +157,22 @@ def deduplicate(jobs):
     """기관명+제목 앞부분이 같으면 1건으로 (출처 우선순위 적용, (주)/㈜·주식회사 표기 차이 정규화).
     도서관 쪽 dedup 과 섞지 않는 이유: 같은 공고가 도서관 탭에도 있으면 그쪽에 흡수돼
     기록관리 탭에서 사라진다."""
-    seen, out = set(), []
+    kept, out = {}, []
     for j in sorted(jobs, key=lambda x: _PRIORITY.get(x.get("via"), 99)):
         key = _norm_org(j.get("source")) + ":" + _norm_title(j.get("title"))
-        if key in seen:
+        # 채용 대행사가 올린 같은 공고는 기관명이 달라도(서울대 역사기록관 vs ㈜제니엘, 2026-12-20)
+        # 제목과 마감일이 같으면 같은 공고로 본다
+        td = (_norm_title(j.get("title")), j.get("deadline")) if j.get("deadline") else None
+        keeper = kept.get(key) or (kept.get(td) if td else None)
+        if keeper is not None:
+            # 버리는 쪽 링크는 별칭으로 남긴다 — 다음 날 대표 출처가 바뀌어도 NEW·처음 본 날이 유지되게
+            if j.get("url") and j["url"] != keeper.get("url"):
+                keeper.setdefault("aliases", []).append({"source": j.get("via") or j.get("source", ""), "url": j["url"]})
+            if not keeper.get("deadline") and j.get("deadline"):
+                keeper["deadline"] = j["deadline"]
             continue
-        seen.add(key)
+        kept[key] = j
+        if td:
+            kept[td] = j
         out.append(j)
     return out

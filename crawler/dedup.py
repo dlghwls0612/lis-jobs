@@ -94,7 +94,26 @@ def are_duplicate_jobs(j1: dict, j2: dict) -> bool:
     if len(t1_norm) >= 15 and (t1_norm in t2_norm or t2_norm in t1_norm):
         return True
 
+    # 붙여쓰기·말머리 차이로 낱말이 갈라지지 않는 경우('성동책마루기간제' vs '성동책마루 초단시간',
+    # 2026-12-20 성동책마루 공고가 두 번 표시) — 마감일이 같을 때만 글자 2-gram 유사도로 본다
+    if j1.get("deadline") and j1.get("deadline") == j2.get("deadline"):
+        if _bigram_dice(j1["title"], j2["title"]) >= 0.6:
+            return True
+
     return False
+
+
+def _bigram_dice(a: str, b: str) -> float:
+    def grams(s):
+        s = re.sub(r"\[[^\]]{1,15}\]|\([^)]{0,12}\)", " ", s or "")   # 말머리·기관 괄호 제거
+        s = "".join(re.findall(r"[가-힣a-zA-Z0-9]", s))
+        for w in ("채용", "공고", "모집", "직원", "근로자", "기간제", "재단", "문화재단"):
+            s = s.replace(w, "")
+        return {s[i:i + 2] for i in range(len(s) - 1)}
+    g1, g2 = grams(a), grams(b)
+    if not g1 or not g2:
+        return 0.0
+    return 2 * len(g1 & g2) / (len(g1) + len(g2))
 
 
 def _is_primary_source(j: dict) -> bool:

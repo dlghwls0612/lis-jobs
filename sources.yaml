@@ -27,7 +27,7 @@ settings:
                                       # 15일이면 살아있는 공고의 19%를 조기에 죽인다. 살아있는 공고가
                                       # 사라지면 구직자는 알 방법이 없고, 끝난 공고가 며칠 남는 건
                                       # 눌러보면 확인되므로 비용이 비대칭 → 20일.
-    result_keywords: [합격자, "서류전형 합격", "면접 대상", "최종 합격", "합격자 발표", "전형 결과", "채용 결과", 채용완료, "채용 완료", 채용마감, "채용 마감", 선정결과, 선발결과, "최종 결과", "[마감]", 모집마감, 채용연기, "채용 연기", 채용취소, "채용 취소", 답안, 문제책, 정답, 시험장소, 채용중단, "채용 중단", "중단 안내", "채용중단 안내", "채용 중단 안내", 채용중지, "채용 중지", "중지 안내", "채용중지 안내", 채용보류, "채용 보류", 모집중단, "모집 중단", 모집취소, "모집 취소", "채용과정 공개", 채용과정공개, "결과 알림", 결과알림, "결과 안내", 결과안내, "결과 공고", "결과 발표", "전형결과", "채용결과", 서류전형합격, 서류합격, "면접시험 일정", "면접 일정", "응시자 준수사항"]  # ② 결과공고·마감·연기·취소·중단·시험행정 매칭(접수마감=마감일라벨 오탐 위험이라 제외)
+    result_keywords: [합격자, "서류전형 합격", "면접 대상", "최종 합격", "합격자 발표", "전형 결과", "채용 결과", 채용완료, "채용 완료", 채용마감, "채용 마감", 선정결과, 선발결과, "최종 결과", "[마감]", 모집마감, 채용연기, "채용 연기", 채용취소, "채용 취소", 답안, 문제책, 정답, 시험장소, 채용중단, "채용 중단", "중단 안내", "채용중단 안내", "채용 중단 안내", 채용중지, "채용 중지", "중지 안내", "채용중지 안내", 채용보류, "채용 보류", 모집중단, "모집 중단", 모집취소, "모집 취소", "채용과정 공개", 채용과정공개, "결과 알림", 결과알림, "결과 안내", 결과안내, "결과 공고", "결과 발표", "전형결과", "채용결과", 서류전형합격, 서류합격, "면접시험 일정", "면접 일정", "응시자 준수사항", "면접대상", "면접시험 공고", "면접시험 안내", "면접시험 장소", "필기시험 장소", "필기시험 안내", "응시현황", "경쟁률"]  # ② 결과공고·마감·연기·취소·중단·시험행정 매칭(접수마감=마감일라벨 오탐 위험이라 제외)
   # 예의 크롤링
   request:
     delay_seconds: 2
@@ -56,7 +56,7 @@ sources:
 # ---------- 서울 자치구 ----------
 - {id: sel-gangnam-gfac,     region: 서울, district: 강남구,   name: 강남문화재단 직원채용,               parser: egov,     engine: httpx,      url: "https://www.gangnam.go.kr/office/gfac/board/gfac_staffrec/list.do?mid=gfac_staffRec"}
 - {id: sel-gangnam-gnlib-hub,region: 서울, district: 강남구,   name: 강남구립도서관 통합포털(직영),        parser: egov,     engine: httpx,      url: "https://library.gangnam.go.kr/yllib/menu/12451/bbs/20301/bbsPostList.do", note: "각 관 서브사이트 개별 게시(2단계에서 관별 확장)"}
-- {id: sel-gangdong-gdfac,   region: 서울, district: 강동구,   name: 강동문화재단,                        parser: incruit,  engine: httpx,      url: "https://recruit.incruit.com/gdfac/job/"}
+- {id: sel-gangdong-gdfac,   region: 서울, district: 강동구,   name: 강동문화재단,                        parser: custom,   engine: playwright, url: "https://www.gdfac.or.kr/community/ko/notice", note: "인크루트 채용관(recruit.incruit.com/gdfac) 미사용 — 재단 알림마당 채용공고 분류"}
 - {id: sel-gangbuk-gbcmc,    region: 서울, district: 강북구,   name: 강북구도시관리공단,                  parser: custom,   engine: playwright, url: "https://www.gbcmc.or.kr/fmcs/138"}
 - {id: sel-gangseo-lib,      region: 서울, district: 강서구,   name: 강서구립도서관 통합(민간위탁),        parser: apijson,  engine: httpx,      url: "https://lib.gangseo.seoul.kr/service/openBoard/notice/list?libCode=TOL&pageIndex=1&pageSize=50&searchType=&searchText=", api: {rows: "data.boardData.data", title: bbSubject, id: bbCode, date: bbWdate, detail: "https://lib.gangseo.seoul.kr/NoticeInfoDetail/{id}/TOL"}, note: "화면(NoticeInfo)은 Vue라 링크에 href가 없음 → 화면이 부르는 API를 직접 호출"}
 - {id: sel-gwanak-gfac,      region: 서울, district: 관악구,   name: 관악문화재단,                        parser: spa,      engine: playwright, url: "https://gfac.or.kr/site/main/recruit/list"}
@@ -64,7 +64,7 @@ sources:
 - {id: sel-guro-cc,          region: 서울, district: 구로구,   name: 구로문화원(구로구립도서관),          parser: gnuboard, engine: httpx,      url: "https://www.gurocc.or.kr/board/board.php?code=notice"}
 - {id: sel-geumcheon-gcfac,  region: 서울, district: 금천구,   name: 금천문화재단,                        parser: custom,   engine: httpx,      url: "https://gcfac.or.kr/board/recruit"}
 - {id: sel-nowon-arts,       region: 서울, district: 노원구,   name: 노원문화재단,                        parser: incruit,  engine: httpx,      url: "https://recruit.incruit.com/nowonarts/job/"}
-- {id: sel-dobong-dbfac,     region: 서울, district: 도봉구,   name: 도봉문화재단,                        parser: custom,   engine: httpx,      url: "https://www.dbfac.or.kr/front/board/boardContentsListPage.do?board_id=7"}
+- {id: sel-dobong-dbfac,     region: 서울, district: 도봉구,   name: 도봉문화재단,                        parser: custom,   engine: playwright,      url: "https://www.dbfac.or.kr/front/board/boardContentsListPage.do?board_id=7"}
 - {id: sel-ddm-dfmc,         region: 서울, district: 동대문구, name: 동대문구시설관리공단(구립도서관 5개관), parser: asp,    engine: httpx,      url: "https://www.dfmc.kr/course/announce/recruit_li.asp?board_id=RECRUIT&field=subject&value="}
 - {id: sel-dongjak-idfac,    region: 서울, district: 동작구,   name: 동작문화재단,                        parser: gnuboard, engine: httpx,      url: "https://www.idfac.or.kr/bbs/board.php?bo_table=job"}
 - {id: sel-mapo-lib,         region: 서울, district: 마포구,   name: 마포구립도서관 통합(구청 직영),       parser: egov,     engine: httpx,      url: "https://mplib.mapo.go.kr/mcl/MENU1082/BBS2001/bbsArticleList.do?searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9"}
@@ -131,7 +131,7 @@ sources:
 # - {id: ggi-portal-saramin, region: 경기, district: 전역·통합, name: 통합포털 도서관/사서(사람인),   parser: saramin, engine: httpx,      url: "https://www.saramin.co.kr/zf_user/jobs/list/job-category?cat_kewd=1929"}
 
 # ---------- 경기 시·군 ----------
-- {id: ggi-suwon-lib,  region: 경기, district: 수원시,   name: 수원시 도서관사업소,                parser: asp,     engine: httpx,      url: "https://www.suwonlib.go.kr/ct/html/05_news/news0102.asp?process_type=list&keyword=b_title&keyfield=%EC%B1%84%EC%9A%A9"}
+- {id: ggi-suwon-lib,  region: 경기, district: 수원시,   name: 수원시 도서관사업소,                parser: asp,     engine: httpx,      url: "https://www.suwonlib.go.kr/sk/html/05_news/news01.asp?process_type=list&keyword=b_title&keyfield=%EC%B1%84%EC%9A%A9", note: "2026 사이트 개편 — 옛 ct/news0102.asp 폐지, 전 관 공통 공지(news01.asp) 제목 검색"}
 - {id: ggi-suwon-city, region: 경기, district: 수원시,   name: 수원시청(사서직·임기제),            parser: egov,    engine: httpx,      url: "https://www.suwon.go.kr/web/board/BD_board.list.do?bbsCd=1048"}
 - {id: ggi-seongnam-lib, region: 경기, district: 성남시, name: 성남시도서관사업소,                 parser: egov,    engine: httpx,      url: "https://www.snlib.go.kr/intro/menu/10048/bbs/20001/bbsPostList.do?manageCd=ALL&searchCondition=title&searchKeyword=%EC%B1%84%EC%9A%A9"}
 - {id: ggi-seongnam-city, region: 경기, district: 성남시, name: 성남시청(사서 공무원·기간제),        parser: custom,  engine: playwright, url: "https://www.seongnam.go.kr/pm010401?curPage=1&cntPerPage=10&sortType=1&srchKey=sj&srchText="}
@@ -141,12 +141,12 @@ sources:
 - {id: ggi-bucheon-lib, region: 경기, district: 부천시,  name: 부천시립도서관(시 직영),            parser: custom,  engine: httpx,      scope: library, url: "https://www.bcl.go.kr/site/program/board/basicboard/list?menuid=019005001&boardtypeid=26"}
 - {id: ggi-bucheon-city, region: 경기, district: 부천시, name: 부천시청 채용공고,                  parser: custom,  engine: httpx,      url: "https://www.bucheon.go.kr/site/program/board/basicboard/list?boardtypeid=26756&menuid=148002004001"}
 - {id: ggi-bucheon-komacon, region: 경기, district: 부천시, name: 한국만화영상진흥원(만화도서관),    parser: asp,     engine: httpx,      url: "https://www.komacon.kr/b_sys/index.asp?b_code=4&s_fld=&s_txt=&s_cate=3"}
-- {id: ggi-bucheon-bcf, region: 경기, district: 부천시,  name: 부천문화재단(예술정보도서관),        parser: incruit, engine: httpx,      url: "https://bcf.incruit.com/hire/hirelist.asp"}
-- {id: ggi-ansan-lib,  region: 경기, district: 안산시,   name: 안산시 도서관(직영),                parser: apijson, engine: httpx,      url: "https://lib.ansan.go.kr/service/openBoard/notice/list?manageCode=TOL&searchText=&searchType=both&pageIndex=1&pageSize=50", api: {rows: "data.boardData.data", title: title, id: recKey, date: inputDate, detail: "https://lib.ansan.go.kr/NoticeInfoDetail/{id}"}, note: "강서와 같은 CMS — 화면이 부르는 API 직접 호출"}
+- {id: ggi-bucheon-bcf, region: 경기, district: 부천시,  name: 부천문화재단(예술정보도서관),        parser: egov,    engine: httpx,      url: "https://www.bcf.or.kr/base/board/list?boardManagementNo=25&menuLevel=2&menuNo=86", note: "옛 인크루트 채용관(bcf.incruit.com) 폐쇄 — 재단 공지사항(채용 분류 포함)"}
+- {id: ggi-ansan-lib,  region: 경기, district: 안산시,   name: 안산시 도서관(직영),                parser: apijson, engine: httpx,      url: "https://lib.ansan.go.kr/service/openBoard/notice/list?manageCode=TOL&searchText=&searchType=both&pageIndex=1&pageSize=50", api: {rows: "data.noticeList", title: title, id: recKey, date: inputDate, detail: "https://lib.ansan.go.kr/NoticeInfoDetail/{id}"}, note: "강서와 같은 CMS — 화면이 부르는 API 직접 호출"}
 - {id: ggi-ansan-city, region: 경기, district: 안산시,   name: 안산시청 채용정보,                  parser: egov,    engine: httpx,      url: "https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=B0517"}
 - {id: ggi-anyang-lib, region: 경기, district: 안양시,   name: 안양시립도서관(시 직영),            parser: egov,    engine: httpx,      url: "https://lib.anyang.go.kr/intro/menu/10037/bbs/20001/bbsPostList.do?manageCd=ALL&searchCondition=title&searchKeyword=%EC%B1%84%EC%9A%A9"}
 - {id: ggi-namyangju-lib, region: 경기, district: 남양주시, name: 남양주시도서관(정약용도서관),      parser: egov,    engine: httpx,      url: "https://www.nyj.go.kr/www/selectBbsNttList.do?key=2497&bbsNo=67&pageUnit=10&searchCnd=SJ&searchKrwd=%EC%B1%84%EC%9A%A9"}
-- {id: ggi-hwaseong-hcf, region: 경기, district: 화성시, name: 화성시문화관광재단(시립도서관 위탁), parser: incruit, engine: httpx,      url: "https://recruit.incruit.com/hcf"}
+- {id: ggi-hwaseong-hcf, region: 경기, district: 화성시, name: 화성시문화관광재단(시립도서관 위탁), parser: egov,    engine: httpx,      url: "https://www.hcf.or.kr/hcf/60", note: "2026-12 인크루트 채용관을 접고 재단 홈페이지 채용정보 게시판으로 옮김"}
 - {id: ggi-pyeongtaek-lib, region: 경기, district: 평택시, name: 평택시도서관(시 직영),             parser: egov,    engine: httpx,      url: "https://www.ptlib.go.kr/intro/menu/10024/bbs/20003/bbsPostList.do?manageCd=ALL&searchCondition=title&searchKeyword=%EC%B1%84%EC%9A%A9"}
 - {id: ggi-uijeongbu-lib, region: 경기, district: 의정부시, name: 의정부시 도서관(시 직영),          parser: custom,  engine: playwright, url: "https://www.ui4u.go.kr/portal/contents.do?mId=0301110000"}
 - {id: ggi-siheung-lib, region: 경기, district: 시흥시,  name: 시흥시 도서관(시 직영),             parser: custom,  engine: httpx,      url: "https://www.siheung.go.kr/main/jobInfoView2/list.do?mId=0401070000"}

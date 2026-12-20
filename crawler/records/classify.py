@@ -11,9 +11,11 @@ def get_today(today=None):
 
 
 def is_result_post(title, settings):
-    """합격자/전형결과 공고 여부(수집 목록에서 배제)."""
+    """합격자/전형결과 공고 여부(수집 목록에서 배제).
+    띄어쓰기는 무시하고 비교한다 — '면접 대상'만 있으면 '면접대상자'를 놓친다(군포 2026-12-20)."""
     kws = settings.get("closure", {}).get("result_keywords", [])
-    return any(k in title for k in kws)
+    t = "".join((title or "").split())
+    return any("".join(k.split()) in t for k in kws if k.strip())
 
 
 # 회사·매장 이름으로도 흔히 쓰이는 직무어. 회사명에 들어 있으면 그 공고에서는 이 단어를 근거로 치지 않는다

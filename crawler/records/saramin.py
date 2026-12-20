@@ -6,6 +6,7 @@ import httpx
 from bs4 import BeautifulSoup
 from . import classify
 from . import parsers
+from .. import parsers as lib_parsers
 
 BASE_URL = "https://www.saramin.co.kr"
 SEARCH_URL = "https://www.saramin.co.kr/zf_user/search"
@@ -121,24 +122,8 @@ def crawl_saramin(settings, keywords=None):
                 start_date = None
 
                 # 사람인 날짜 표기 파싱: 'D-3', '오늘마감', '~ 11/15(일)', '진행예정', '상시채용'
-                dday_match = re.search(r'D-(\d+)', raw_date)
-                date_match = re.search(r'~\s*(\d{1,2})[.\-/](\d{1,2})', raw_date)
-
-                if dday_match:
-                    diff_days = int(dday_match.group(1))
-                    deadline = (today + timedelta(days=diff_days)).strftime("%Y-%m-%d")
-                elif "오늘마감" in raw_date:
-                    deadline = today.strftime("%Y-%m-%d")
-                elif date_match:
-                    mo, d = int(date_match.group(1)), int(date_match.group(2))
-                    try:
-                        cand_year = today.year
-                        cand_date = date(cand_year, mo, d)
-                        if cand_date < today:
-                            cand_date = date(cand_year + 1, mo, d)
-                        deadline = cand_date.strftime("%Y-%m-%d")
-                    except ValueError:
-                        pass
+                # 'D-N'·'오늘마감'·'내일마감'·'18시마감'·'~ 12/24(목)' — 도서관 탭과 같은 판독기(2026-12-20)
+                deadline = lib_parsers.saramin_deadline(raw_date, today)
 
                 # 만료 공고 필터
                 if deadline and classify.is_expired(deadline):

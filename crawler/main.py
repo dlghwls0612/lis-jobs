@@ -56,6 +56,7 @@ PAGE_LOOKBACK_DAYS = 60 # 이 쪽의 가장 오래된 글이 이보다 오래됐
 # 늘어질 수 있어 안전장치를 둔다. 초과하면 남은 소스는 '수집 실패'로 처리 →
 # 이전 목록을 그대로 재사용하고 사이트에 배너가 뜨므로 공고가 사라지지는 않는다.
 MAX_RUNTIME_MIN = 45
+BODY_CAP = 5          # 소스당 '제목에 직무 없는 공채' 본문 확인 상한
 # 도서관 외 업무도 뽑는 '모기관' 게시판(→ 도서관/사서 키워드 필수)
 PARENT_HINTS = ("문화재단", "시설", "공단", "문화원", "진흥원", "시청", "구청", "군청")
 
@@ -138,6 +139,36 @@ def _needs_library_kw(s):
     return True
 
 
+def _warn_portal_only(uniq, sources, health):
+    """포털(사람인·잡코리아·클린아이…)에만 있고 그 기관의 직접 수집 소스는 0건인 공고 → 경고.
+    직접 소스가 주소 변경·형식 변경으로 조용히 0건이 돼도(화성·부천·안산 24일 연속 0건, 2026-12-20)
+    포털 덕에 화면엔 공고가 보여서 아무도 모르고 지나갔다 — 그 사각지대를 로그에 드러낸다."""
+    zero = {sid for sid, st, _msg in health if st == "ZERO"}
+    stems = []
+    for s in sources:
+        if s["id"] not in zero:
+            continue
+        stem = re.sub(r"\(.*?\)|\s", "", s["name"])
+        stem = re.sub(r"(?:직원채용|채용공고|통합포털|통합|직영|청)$", "", stem)
+        if len(stem) >= 4:
+            stems.append((stem, s))
+    for j in uniq:
+        if j.get("region") == records.REGION or not str(j.get("source", "")).startswith("통합포털"):
+            continue
+        if any(not str(a.get("source", "")).startswith("통합포털") for a in (j.get("aliases") or [])):
+            continue
+        t = re.sub(r"\s", "", j.get("title", ""))
+        corp = re.match(r"\[([^\]]+)\]", t)          # 잡코리아 '[회사명] 제목' — 올린 곳이 따로 있음
+        for stem, s in stems:
+            if stem not in t or (corp and stem not in corp.group(1)):
+                continue
+            if s["district"] != j.get("district") and "전역·통합" not in (s["district"], j.get("district")):
+                continue
+            print(f"  ⚠ 직접 수집 누락 의심: {s['name']} — 포털에만 있는 공고 「{j['title'][:40]}」")
+            health.append((s["id"], "MISSED", f"포털에만 있음: {j['title'][:50]}"))
+            break
+
+
 def _worth_next_page(html):
     """이 목록 쪽의 가장 오래된 글이 아직 '모집 중일 수 있는' 기간 안이면 다음 쪽도 본다.
     이미 몇 달 전 글까지 내려간 쪽이면 다음 쪽엔 유효 공고가 없으므로 그만 본다(요청 절약).
@@ -189,28 +220,55 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     jobs, health, results = [], [], 0
 
     # 직전 수집분 로드(수집 실패 시 재사용 · isNew 비교용)
-    prev_jobs = []
+    prev_jobs, prev_seen = [], {}
     if OUT.exists():
         try:
-            prev_jobs = json.load(open(OUT, encoding="utf-8-sig")).get("jobs", [])
+            _prev = json.load(open(OUT, encoding="utf-8-sig"))
+            prev_jobs = _prev.get("jobs", [])
+            # 최근 45일 동안 본 공고 기록(탭묶음:URL해시 → 처음 본 날) — 하루 빠졌다 다시 나와도 NEW·첫날 유지
+            prev_seen = (_prev.get("meta") or {}).get("seen") or {}
         except Exception:
             pass
     # 비교는 모두 '정규 URL'(목록·검색 문맥 파라미터 제거) 기준 —
     # 게시판이 링크에 붙이는 문맥값이 바뀌어도 같은 공고로 인식된다(광명 bvLib 사례).
     prev_by_sid = {}
     # isNew 비교는 탭 묶음별로 — 도서관 탭에 있던 사람인 공고가 기록관리 탭에 처음 들어오면 NEW 여야 한다
-    prev_urls = {parsers.canon_url(j.get("url") or "") for j in prev_jobs
-                 if j.get("region") != records.REGION}
-    prev_rec_urls = {parsers.canon_url(j.get("url") or "") for j in prev_jobs
-                     if j.get("region") == records.REGION}
+    # 대표 링크뿐 아니라 병합된 다른 출처 링크(aliases)까지 본다 — 같은 공고의 대표 출처가
+    # 날마다 바뀌면(사람인↔잡코리아) 어제 본 공고가 NEW로 다시 뜨던 결함(2026-12-20)
+    def _urls(j):
+        return [j.get("url") or ""] + [a.get("url") or "" for a in (j.get("aliases") or [])]
+
+    def _hkey(group, canon):
+        return group + ":" + hashlib.md5(canon.encode("utf-8")).hexdigest()[:10]
+
+    prev_urls = {parsers.canon_url(u) for j in prev_jobs
+                 if j.get("region") != records.REGION for u in _urls(j)}
+    prev_rec_urls = {parsers.canon_url(u) for j in prev_jobs
+                     if j.get("region") == records.REGION for u in _urls(j)}
     for j in prev_jobs:
         prev_by_sid.setdefault(j.get("sid"), []).append(j)
     # 게시일을 못 얻은 공고의 안전만료 기준일 = '처음 수집한 날'.
     # (firstSeen 없던 시절 데이터는 scrapedAt으로 보정)
-    prev_first = {parsers.canon_url(j.get("url") or ""):
-                  (j.get("firstSeen") or (j.get("scrapedAt") or "")[:10])
-                  for j in prev_jobs}
+    def _tkey(group, j):
+        t = re.sub(r"\[[^\]]{1,20}\]", "", j.get("title") or "")
+        t = "".join(ch for ch in t if ch.isalnum())
+        return group + "T:" + hashlib.md5((t + "|" + (j.get("deadline") or "")).encode("utf-8")).hexdigest()[:10]
+
+    # 같은 공고가 날마다 다른 포털 링크로 대표되면(사람인↔잡코리아) 링크로는 못 알아본다 → 제목+마감일로도 본다
+    prev_tkeys = {_tkey("R" if j.get("region") == records.REGION else "L", j) for j in prev_jobs}
+    prev_first = {}
+    for j in prev_jobs:
+        f = j.get("firstSeen") or (j.get("scrapedAt") or "")[:10]
+        for u in _urls(j):
+            c = parsers.canon_url(u)
+            if f and (c not in prev_first or f < prev_first[c]):
+                prev_first[c] = f
     today_str = _now().date().isoformat()
+
+    def _first_seen(canon):
+        got = [d for d in (prev_first.get(canon), prev_seen.get(_hkey("L", canon)),
+                           prev_seen.get(_hkey("R", canon))) if d]
+        return min(got) if got else today_str
 
     def _live(j):   # 만료 안 된(아직 유효한) 공고인지
         dl = j.get("deadline")
@@ -228,14 +286,18 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     capped = []     # 상세 진입 상한(DETAIL_CAP)에 걸린 소스 — 마감일 미확인 공고 발생 가능
     dropped = []    # 어제는 유효 공고가 있었는데 오늘 0건이 된 소스 — 조용한 유실 조기경보
 
-    for i, s in enumerate(sources):
+    # 접속 실패한 소스는 한 바퀴 끝에 한 번 더 시도한다 — 하루 0-2곳씩 돌아가며 나던 일시 실패
+    # (수원시청 시간초과 12-20, 성남·포천 12-19, 사람인 12-18 …)가 다음 날까지 '수집 실패'로 남지 않게.
+    work = list(sources)
+    retried = set()
+    for i, s in enumerate(work):
         # 시간 상한 초과: 남은 소스는 손대지 않고 '수집 실패'로 넘겨 이전 목록을 재사용시킨다
         # (중간에 그냥 끊으면 남은 도서관들의 공고가 그날 통째로 사라짐)
         if time.monotonic() - started > MAX_RUNTIME_MIN * 60:
-            for rest in sources[i:]:
+            for rest in work[i:]:
                 failures.append({"id": rest["id"], "name": rest["name"], "reason": "timeout"})
                 health.append((rest["id"], "SKIPPED", f"시간상한 {MAX_RUNTIME_MIN}분 초과 — 이전 목록 재사용"))
-            print(f"\n⏱ 시간상한 {MAX_RUNTIME_MIN}분 초과 — 남은 {len(sources) - i}곳은 이전 목록으로 대체")
+            print(f"\n⏱ 시간상한 {MAX_RUNTIME_MIN}분 초과 — 남은 {len(work) - i}곳은 이전 목록으로 대체")
             break
 
         tag = f"[{s['region']}/{s['district']}] {s['name']}"
@@ -243,6 +305,11 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         try:
             html = fetchmod.fetch(src_url, s["engine"], settings)
         except Exception as e:
+            if s["id"] not in retried:
+                retried.add(s["id"])
+                work.append(s)          # 한 바퀴 끝에 한 번 더(실패 기록은 재시도도 실패할 때만)
+                print(f"  ↻ {tag}: fetch 실패 — 끝에 한 번 더 시도 ({str(e)[:40]})")
+                continue
             health.append((s["id"], "FETCH_FAIL", str(e)[:70]))
             failures.append({"id": s["id"], "name": s["name"], "reason": "fetch"})
             print(f"  ✗ {tag}: fetch 실패 ({str(e)[:50]})")
@@ -273,6 +340,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         # 이 쪽이 이미 오래된 글까지 내려갔거나 새 후보가 안 나오면 즉시 중단(요청 절약).
         seen_cand = {c["url"] for c in cands}
         pages_used, page_urls = 1, {src_url}
+        last_sig = tuple(sorted(parsers.listing_dates(html)))
         max_pages = s.get("pages", MAX_PAGES)
         while (len(cands) < MAX_CANDS and pages_used < max_pages
                and _worth_next_page(html)):
@@ -288,13 +356,18 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
                 break
             pages_used += 1
             fresh = [c for c in _parse(html, nxt) if c["url"] not in seen_cand]
-            if not fresh:       # 같은 쪽이 다시 왔거나 더 볼 게 없음
+            # 같은 쪽이 다시 온 경우만 멈춘다. 일반 공지 게시판은 채용 글이 하나도 없는 쪽이 끼어 있어
+            # '새 후보 없음'에서 멈추면 그 뒤 쪽의 공고를 놓친다(광주시립도서관 2026-12-20 시험 수집).
+            sig = tuple(sorted(parsers.listing_dates(html)))
+            if not fresh and sig == last_sig:
                 break
+            last_sig = sig
             seen_cand.update(c["url"] for c in fresh)
             cands += fresh
         cands = cands[:MAX_CANDS]
         kept = 0
         details_used = 0
+        body_used = 0       # 제목에 직무가 없는 기관 공채의 본문 확인(상세 상한과 따로)
         for c in cands:
             # 목록이 말줄임(…)으로 자른 제목은 상세에서 전체 제목을 먼저 회수한다 —
             # 결과공고 판정어('합격자')가 잘려 나가면 필터를 빠져나간다(광명 '서류전형 합…').
@@ -314,13 +387,33 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             if classify.is_result_post(title, settings):
                 results += 1
                 continue
+            # 제목 연도가 재작년 이전이면 옛 글(게시판 상단 고정·검색 결과에 남은 2020년 공고 등)
+            ty = parsers.title_year(title)
+            if ty and ty < _now().year - 1:
+                continue
+            # 사람인 '도서관사서' 분류에 섞여 오는 학원·영업 공고 — 잡코리아와 같은 배제어(2026-12-20)
+            if is_saramin and parsers.portal_lib_excluded(title):
+                continue
             if _needs_library_kw(s) and not (
                 classify.is_library_relevant(title, settings) or "사서" in title or "도서관" in title):
                 # 사람인 '도서관사서' 분류 공고는 제목에 없어도 한 번 더 본다(2026-11-26):
                 # 제목의 '문헌정보·도서정보' 또는 본문의 사서 자리(영등포문화재단 22명 공고)
                 if not is_saramin:
-                    continue
-                if not any(k in title for k in parsers.SARAMIN_LIB_TITLE_WORDS):
+                    # 문화재단·공단의 '직원 채용 공고'는 제목에 직무가 없다(서초문화재단 개관시간연장사서 9명을
+                    # 24일 내내 놓침, 2026-12-20) → 이런 제목만 상세를 열어 본문의 사서·도서관 자리를 확인.
+                    if not (details and not api and body_used < BODY_CAP
+                            and parsers.GENERIC_JOB_TITLE_RE.search(title)):
+                        continue
+                    body_used += 1
+                    try:
+                        time.sleep(delay)
+                        dhtml = fetchmod.fetch(c["url"], s["engine"], settings)
+                    except Exception:
+                        continue
+                    if not parsers.body_has_library_job(dhtml, html):
+                        dhtml = None
+                        continue
+                elif not any(k in title for k in parsers.SARAMIN_LIB_TITLE_WORDS):
                     body_url = parsers.saramin_detail_url(c["url"])
                     if not (details and body_url and details_used < DETAIL_CAP):
                         continue
@@ -372,7 +465,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             # 게시일이 없으면 '처음 수집한 날'을 안전만료 기준으로 —
             # 날짜가 하나도 없는 항목이 목록에 영구히 남는 것 방지(오수집·재게시 잔류 차단)
             canon = parsers.canon_url(c["url"])
-            first_seen = prev_first.get(canon) or today_str
+            first_seen = _first_seen(canon)
             if deadline is None and classify.is_safety_expired(c["posted"] or first_seen, settings):
                 continue
 
@@ -413,7 +506,10 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         # 도서관 키워드가 필수인 소스(시청 통합 게시판 등)는 도서관 공고 행만 세어 비교한다
         lib_kw = (tuple(settings.get("keywords_include", [])) + ("사서", "도서관")
                   if _needs_library_kw(s) else None)
-        rows = parsers.suspect_rows(html, lib_kw)
+        # 결과공고 행(합격자 발표 등)은 우리가 일부러 안 가져가는 행이라 '못 읽음' 근거가 아니다
+        # (성남시청 12-08·12-18: 4행 중 3행이 '최종 합격자 공고'인데 파서 점검 경보가 떴다)
+        rows = [r for r in parsers.suspect_rows(html, lib_kw)
+                if not classify.is_result_post(r, settings)]
         if rows and len(cands) * 2 < len(rows):
             unreadable.append({"id": s["id"], "name": s["name"],
                                "cands": len(cands), "rows": len(rows), "samples": rows[:3]})
@@ -449,7 +545,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             kept = 0
             for c in got:
                 canon = parsers.canon_url(c["url"])
-                first_seen = prev_first.get(canon) or today_str
+                first_seen = _first_seen(canon)
                 dl = c.get("deadline")
                 if dl is None:
                     dl = parsers.deadline_from_title(c["title"], c.get("posted"), _now().year)
@@ -492,7 +588,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             kept = 0
             for j in got:
                 canon = parsers.canon_url(j["url"])
-                first_seen = prev_first.get(canon) or today_str
+                first_seen = _first_seen(canon)
                 # 마감일을 못 읽었으면 제목에 적힌 마감('[~11/24]' 등)으로 보조 판정 — 도서관 쪽과 같은 규칙
                 # (2026-11-26: 제목에 11/24 마감이 적힌 KBS 공고가 지난 뒤에도 남아 있던 결함)
                 if j["deadline"] is None:
@@ -529,6 +625,31 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             j["title"] = parsers.clean_display_title(j.get("title", ""))
             jobs.append(j); reused += 1
 
+    # 포털 검색(사람인·잡코리아 등)은 같은 검색어라도 그날그날 결과가 조금씩 달라, 마감 전 공고가
+    # 하루 빠졌다 다시 나타났다(KBS 12-19, 예술기록원 12-19, 시험 수집의 KBS아카이브 2026-12-20).
+    # 어제 있었고 마감일이 남은 포털 공고가 오늘 안 보이면 최대 2일까지 그대로 둔다.
+    portal_sids = {s["id"] for s in sources if s["parser"] == "saramin"}
+    today_urls = {parsers.canon_url(u) for j in jobs for u in _urls(j)}
+    today_tk = {_tkey("R" if j.get("region") == records.REGION else "L", j) for j in jobs}
+    carried = 0
+    for p in prev_jobs:
+        sid = p.get("sid", "")
+        if sid in failed_ids or not (sid.startswith(("portal-", "records-")) or sid in portal_sids):
+            continue
+        if not p.get("deadline") or classify.is_expired(p["deadline"]) or p.get("carried", 0) >= 2:
+            continue
+        if classify.is_result_post(p.get("title", ""), settings):
+            continue
+        grp = "R" if p.get("region") == records.REGION else "L"
+        if any(parsers.canon_url(u) in today_urls for u in _urls(p)) or _tkey(grp, p) in today_tk:
+            continue
+        j = dict(p)
+        j["carried"] = p.get("carried", 0) + 1
+        jobs.append(j)
+        carried += 1
+    if carried:
+        print(f"  ↺ 포털 검색에서 오늘 안 보인 마감 전 공고 {carried}건 유지(최대 2일)")
+
     # 지능형 3단계 중복 필터링 및 마스터-미러(aliases) 병합 수행.
     # 기록관리 공고는 따로 — 섞으면 같은 사람인 공고가 도서관 탭 쪽에 흡수돼 기록관리 탭에서 빠진다
     rec_jobs = [j for j in jobs if j.get("region") == records.REGION]
@@ -536,13 +657,26 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             + records.deduplicate(rec_jobs))
     if do_records:
         rec_count = sum(1 for j in uniq if j.get("region") == records.REGION)
+    _warn_portal_only(uniq, sources, health)
 
     fetchmod.close()
 
     # 직전 수집분과 비교해 '당일 신규'(isNew) 표시 — 어제 없던 URL만(재사용분은 자동 False)
+    seen = {k: d for k, d in prev_seen.items()
+            if d >= (_now().date() - timedelta(days=45)).isoformat()}
     for j in uniq:
-        base = prev_rec_urls if j.get("region") == records.REGION else prev_urls
-        j["isNew"] = bool(base) and (parsers.canon_url(j["url"]) not in base)
+        grp = "R" if j.get("region") == records.REGION else "L"
+        base = prev_rec_urls if grp == "R" else prev_urls
+        cans = [parsers.canon_url(u) for u in _urls(j) if u]
+        # 병합으로 대표가 바뀐 공고도 가장 이른 '처음 본 날'을 갖게(안전만료 기준이 매일 밀리지 않게)
+        j["firstSeen"] = min([j.get("firstSeen") or today_str] + [_first_seen(c) for c in cans])
+        tk = _tkey(grp, j)
+        seen_before = (any(c in base for c in cans) or any(_hkey(grp, c) in prev_seen for c in cans)
+                       or tk in prev_tkeys or tk in prev_seen)
+        j["isNew"] = bool(base) and not seen_before
+        for k in [_hkey(grp, c) for c in cans] + [tk]:
+            if k not in seen or j["firstSeen"] < seen[k]:
+                seen[k] = j["firstSeen"]
 
     fail_names = sorted({f["name"] for f in failures})
     if fail_names:
@@ -568,10 +702,10 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     _report(health, len(uniq), results)
     tee = sys.stdout if isinstance(sys.stdout, _Tee) else None
     write(cfg, uniq, fail_names, out=out, unreadable=unreadable, rec_count=rec_count,
-          log=tee.text() if tee else None)
+          log=tee.text() if tee else None, seen=seen)
 
 
-def write(cfg, jobs, failures=None, out=OUT, unreadable=None, rec_count=None, log=None):
+def write(cfg, jobs, failures=None, out=OUT, unreadable=None, rec_count=None, log=None, seen=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "meta": {
@@ -588,7 +722,9 @@ def write(cfg, jobs, failures=None, out=OUT, unreadable=None, rec_count=None, lo
     if rec_count is not None:
         payload["meta"]["records"] = {"job_count": rec_count}
     if log:
-        payload["meta"]["log"] = log   # 그날 수집 로그 전문(사이트 화면에는 안 씀)
+        payload["meta"]["log"] = log
+    if seen:
+        payload["meta"]["seen"] = seen   # 최근 45일 본 공고(NEW·처음 본 날 판정용, 화면에는 안 씀)   # 그날 수집 로그 전문(사이트 화면에는 안 씀)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(f"\n{out.name} 작성: {out} (공고 {len(jobs)}건)")

@@ -5,6 +5,7 @@
 """
 import json
 import re
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urljoin, urlparse, parse_qs, parse_qsl, urlencode
 
 from bs4 import BeautifulSoup
@@ -46,6 +47,8 @@ DATE_RE = re.compile(r"(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})
 # 제목에 박힌 마감일: "~8/28까지", "~8.17", "(9.1~9.11)", "~2026.11.24" 등 ('까지' 없어도 인식)
 TITLE_DL_RE = re.compile(r"~\s*(?:(20\d{2})\s*[.\-/년]\s*)?(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?\s*(?:까지)?")
 TITLE_DL_RE2 = re.compile(r"(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*까지")
+# '- 11.24(화) 10시 마감' · '12/5(금) 18:00까지'처럼 날짜 뒤에 마감·까지가 붙는 표기(KBS 2026-12-20)
+TITLE_DL_RE3 = re.compile(r"(?:(20\d{2})\s*[.\-/년]\s*)?(?<![\d.])(\d{1,2})\s*[.\-/월]\s*(\d{1,2})\s*일?\s*\.?\s*(?:[(（]\s*[월화수목금토일]\s*[)）])?\s*(?:(?:오전|오후)?\s*\d{1,2}\s*(?:시|:\d{2})(?:\s*\d{1,2}\s*분)?)?\s*(?:까지|마감)")
 # 제목 표시 정제용: 접수방식(이메일접수 등) 및 마감일자/기간 괄호 표기 제거
 APPLY_METHOD_RE = re.compile(
     r"\s*[\(\[][^\)\]]*(?:이메일|전자우편|방문|우편|온라인|인터넷|원서|서류)[^\)\]]*접수[^\)\]]*[\)\]]",
@@ -58,7 +61,7 @@ DATE_RANGE_PAREN_RE = re.compile(
     r"|\s*~\s*(?:\d{2,4}\s*[.\-/년]\s*)?\d{1,2}\s*[.\-/월]\s*\d{1,2}\s*일?\.?\s*(?:\([월화수목금토일]\)\.?)?\s*(?:\d{1,2}(?::\d{2}|시))?\s*(?:까지)?\s*$"
 )
 PREFIX_TAG_RE = re.compile(
-    r"^\s*(?:(?:\[|\(|\<|【)\s*(?:공지|공지사항|채용|채용공고|모집|공개모집|긴급|긴급채용|채용정보|인재채용|채용\/모집|채용\/공고|제?\s*\d+[-호\d\s]+)\s*(?:\]|\)|\>|】)\s*|(?:공지|공지사항|채용공고|긴급)\s*[:-]?\s+)+",
+    r"^\s*(?:(?:\[|\(|\<|【)\s*(?:공지|공지사항|채용|채용공고|모집|공개모집|긴급|긴급채용|채용정보|인재채용|홈페이지\s*지원|즉시\s*지원|채용\/모집|채용\/공고|제?\s*\d+[-호\d\s]+)\s*(?:\]|\)|\>|】)\s*|(?:공지|공지사항|채용공고|긴급)\s*[:-]?\s+)+",
     re.I
 )
 TRAILING_METADATA_RE = re.compile(
@@ -92,7 +95,11 @@ def clean_display_title(title):
         prev = t
         t = TRAILING_METADATA_RE.sub("", t)
     t = re.sub(r"\.{2,}", "", t)
-    return re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\s+", " ", t).strip()
+    # 원문이 괄호를 안 닫은 경우('(도서관 운영보조(기간제근로자 초단시간)') 끝에 닫아 준다
+    if t.count("(") > t.count(")"):
+        t += ")" * (t.count("(") - t.count(")"))
+    return t
 
 
 TRUNC_RE = re.compile(r"\s*(?:…|\.{3,})\s*$")
@@ -155,7 +162,10 @@ def _detect_bbspost_detail(html):
 # 그냥 두면 공고가 통째로 안 잡힌다. 함수 정의에서 (action, 인자→폼필드) 를 읽어 URL을 복원.
 _JS_FUNC_RE = re.compile(r"function\s+(\w+)\s*\(([^)]*)\)\s*\{", re.I)
 _JS_ACTION_RE = re.compile(r"""attr\(\s*['"]action['"]\s*,\s*['"]([^'"]+)['"]"""
-                           r"""|\.action\s*=\s*['"]([^'"]+)['"]""")
+                           r"""|\.action\s*=\s*['"]([^'"]+)['"]"""
+                           r"""|\.action\s*=\s*([A-Za-z_]\w*)\s*;""")
+# f.action = boardContentsViewUrl; 처럼 변수에 담긴 action(도봉문화재단 contentsViewAll, 2026-12-20)
+_JS_VAR_RE = r"""(?:var|let|const)\s+{name}\s*=\s*['"]([^'"]+)['"]"""
 _JS_SETVAL_RE = re.compile(r"""\$\(\s*['"]#(\w+)['"]\s*\)\.val\(\s*(\w+)\s*\)"""
                            r"""|\.(\w+)\.value\s*=\s*(\w+)\b""")
 # onclick 의 함수 호출과 인자들: goBoardView('9268') · fnView('2026-46','1')
@@ -187,6 +197,9 @@ def _detect_form_detail(html):
         if not am:
             continue
         action = am.group(1) or am.group(2)
+        if not action and am.group(3):
+            vm = re.search(_JS_VAR_RE.format(name=re.escape(am.group(3))), html or "")
+            action = vm.group(1) if vm else None
         setval = {}
         for sm in _JS_SETVAL_RE.finditer(body):
             field, arg = (sm.group(1), sm.group(2)) if sm.group(1) else (sm.group(3), sm.group(4))
@@ -379,6 +392,44 @@ _ROW_RANGE_RE = re.compile(
     r"(20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2})[^~]{0,15}~[^0-9]{0,15}(20\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2})")
 
 
+# 표 머리글로 칸을 가려 읽는다 — '번호·제목·담당부서·접수마감일·작성일' 표에서 줄의 첫 날짜(=마감일)를
+# 게시일로 잡던 결함(고양시청 2026-12-20: 마감 12-20이 게시일로, 실제 작성일 12-15는 버려짐).
+_POSTED_HDR_RE = re.compile(r"작성일|등록일|게시일|공고일|게재일")
+_DL_HDR_RE = re.compile(r"마감|접수\s*기간|모집\s*기간|접수\s*일|신청\s*기간")
+
+
+def _table_cols(row):
+    """행이 속한 표의 머리글 → (게시일 칸, 마감 칸, 머리글 칸 수). 머리글이 없으면 (None, None, 0)."""
+    if row is None or row.name != "tr":
+        return None, None, 0
+    table = row.find_parent("table")
+    if table is None:
+        return None, None, 0
+    hdr = table.select("thead th")
+    if not hdr:
+        first = table.find("tr")
+        hdr = first.find_all("th") if first is not None else []
+    names = [" ".join(h.get_text(" ", strip=True).split()) for h in hdr]
+    pi = next((i for i, n in enumerate(names) if _POSTED_HDR_RE.search(n)), None)
+    di = next((i for i, n in enumerate(names)
+               if _DL_HDR_RE.search(n) and not _POSTED_HDR_RE.search(n)), None)
+    return pi, di, len(names)
+
+
+def _cell_deadline(text):
+    """'2026. 12. 20.(일) 18:00' · '2026.12.15 ~ 12.20' 칸 → 끝날짜."""
+    m = _YDATE_RE.search(text or "")
+    if not m:
+        return None
+    first = _ydate(m)
+    rest = text[m.end():]
+    r = _RANGE_MARK_RE.match(rest)
+    if r and first:
+        end = _range_end(rest[r.end():], first)
+        return end if (end and end >= first) else first
+    return first
+
+
 def _row_deadline(row):
     """행에 적힌 접수기간의 끝날짜. '접수'·'모집중' 표시가 함께 있을 때만 인정한다
     (게재기간·행사기간을 접수 마감으로 오인하지 않도록)."""
@@ -399,6 +450,10 @@ def _clean_title(t):
     예: '144712 채용공고 [다산성곽도서관] … 채용 공고 등록일 2026.08.22 조회수 552'
         → '채용공고 [다산성곽도서관] … 채용 공고'"""
     t = re.sub(r"^\s*\d{5,}\s+", "", t)   # 앞머리 글번호(5자리+, 연도4자리는 보존)
+    # 채용시스템 목록 행의 공고번호·경력구분 칸이 제목 앞에 붙는 경우(성동문화재단 2026-12-20):
+    # '2026-57-1 신입,경력,기타(경력무관) 2026년 (재)성동문화재단 직원 채용 공고(…)'
+    t = re.sub(r"^\s*20\d{2}-\d{1,3}(?:-\d{1,2})?\s+", "", t)
+    t = re.sub(r"^(?:신입|경력|기타|인턴)(?:\s*,\s*(?:신입|경력|기타|인턴))+(?:\s*\(경력무관\))?\s+", "", t)
     # 뒤쪽 메타데이터부터 잘라냄
     t = re.split(r"\s*(?:등록일|작성일|게시일|수정일|조회수|조회|첨부파일|작성자|담당부서)\b", t)[0]
     return t.strip()
@@ -508,8 +563,18 @@ def extract_listings(html, base_url):
                 break
             node = node.find_parent(["tr", "li", "div", "article"])
         seen.add(url)
+        dl = None
+        pi, di, ncol = _table_cols(row)
+        cells = row.find_all(["td", "th"], recursive=False) if ncol else []
+        if ncol and len(cells) == ncol:
+            if pi is not None:
+                m = DATE_RE.search(cells[pi].get_text(" ", strip=True))
+                if m:
+                    posted = _to_date(m)
+            if di is not None:
+                dl = _cell_deadline(cells[di].get_text(" ", strip=True))
         item = {"title": title, "url": url, "posted": posted}
-        dl = _row_deadline(row)
+        dl = dl or _row_deadline(row)
         if dl:                       # 목록에 접수기간이 있으면 상세를 안 열어도 됨
             item["deadline"] = dl
         items.append(item)
@@ -697,6 +762,27 @@ def _dig(obj, path):
     return obj
 
 
+def _find_rows(node, title_key, id_key, depth=0):
+    if depth > 5:
+        return []
+    if isinstance(node, list):
+        if node and all(isinstance(x, dict) for x in node[:3]) \
+                and any(title_key in x and id_key in x for x in node[:3]):
+            return node
+        for x in node[:5]:
+            got = _find_rows(x, title_key, id_key, depth + 1)
+            if got:
+                return got
+    elif isinstance(node, dict):
+        best = []
+        for v in node.values():
+            got = _find_rows(v, title_key, id_key, depth + 1)
+            if len(got) > len(best):
+                best = got
+        return best
+    return []
+
+
 def extract_json_listings(raw, spec):
     """JSON 목록 API → [{title, url, posted}].
 
@@ -705,9 +791,14 @@ def extract_json_listings(raw, spec):
     클릭을 흉내내는 것보다 빠르고, 화면 구조가 바뀌어도 잘 견딘다.
     spec 은 sources.yaml 의 api 블록: rows·title·id·date·detail."""
     try:
-        rows = _dig(json.loads(raw), spec["rows"]) or []
+        data = json.loads(raw)
     except Exception:
         return []
+    rows = _dig(data, spec["rows"]) or []
+    if not rows:
+        # API 응답 모양이 바뀌면(안산 2026-12: data.boardData.data → data.noticeList) 24일 내내 0건이 된다.
+        # 지정 경로가 비면 제목 칸(spec.title)을 가진 객체 목록을 응답 안에서 스스로 찾는다.
+        rows = _find_rows(data, spec["title"], spec["id"])
     out, seen = [], set()
     for r in rows:
         if not isinstance(r, dict):
@@ -758,70 +849,139 @@ def suspect_rows(html, lib_keywords=None):
     return out
 
 
-def extract_deadline(html):
-    """상세 페이지에서 '접수 마감일' 추출. 접수/마감 문맥 창(window) 안의 마지막 날짜를 마감으로.
-    (요일표기 '(수)' 등이 섞여도 견고. 임용일/발표일은 접수 문맥 밖이라 잡지 않음.)
-    못 찾으면 None → 안전만료로만 처리(열린 공고 오숨김 방지).
-    """
-    soup = BeautifulSoup(html, "lxml")
-    text = soup.get_text(" ", strip=True)
-    for ctx in ("접수기간", "접수 기간", "접수마감", "접수 마감", "접수기한", "접수 기한",
-                "마감일", "제출기한", "제출기간", "제출 기간", "원서접수", "원서 접수",
-                "서류접수", "서류 접수", "신청기간", "신청 기간", "지원마감", "지원 마감",
-                "모집기간", "모집 기간", "모집마감", "지원기간", "지원 기간", "접수일시", "접수 일시"):
-        idx = text.find(ctx)
-        if idx != -1:
-            # 창을 160자로 둔다(90자이던 시절, 범위 끝이 창 밖으로 밀리면 시작일만 남아
-            # 그것이 마감일로 채택됐다 = 접수 중인 공고가 조기 만료로 사라지는 결함).
-            window = text[idx: idx + 160]
-            ms = [(m, _to_date(m)) for m in DATE_RE.finditer(window)]
-            ms = [(m, d) for (m, d) in ms if d]
-            if not ms:
-                continue
-            start_m, start_d = ms[0]
-            # 시작일 뒤에 범위 표시가 있으면 '그 뒤의 첫 날짜'를 끝(마감)으로 본다.
-            # 창 안의 마지막 날짜를 쓰면 합격발표일·임용일을 마감으로 잡는 반대 결함이 난다.
-            rest = window[start_m.end():]
-            rng = re.search(r"[~∼〜]|부터", rest)
-            if rng:
-                after = rest[rng.end():]
-                m2 = DATE_RE.search(after)
-                if m2:
-                    d2 = _to_date(m2)
-                    if d2 and d2 >= start_d:
-                        return d2
-                # 범위 끝이 연도 없이 '~ 9. 11' 형태면 시작일 연도를 물려받아 보정(하루 일찍 만료 방지)
-                tail = re.search(r"(\d{1,2})\s*[.\-월]\s*(\d{1,2})\s*일?", after)
-                if tail:
-                    mm, dd = int(tail.group(1)), int(tail.group(2))
-                    yy = int(start_d[:4])
-                    cand = _compose_md(mm, dd, yy, None)
-                    # 끝이 시작보다 이르면 해를 넘긴 범위다('12.28 ~ 1.5'). 연도를 하나 올린다.
-                    # (보정 전에는 시작일이 마감으로 채택되어 접수 중인 공고가 조기 만료됐다)
-                    if cand and cand < start_d:
-                        cand = _compose_md(mm, dd, yy + 1, None)
-                    if cand and cand >= start_d:
-                        return cand
-                # 범위인데 끝 날짜를 못 읽음('별도 공지시까지' 등) → 시작일을 마감으로 단정하지 않는다.
-                # 미확정(None)이면 안전만료에 맡겨지므로, 조용한 누락 대신 노출 연장 쪽으로 틀린다.
-                return None
-            # 범위 표시가 없으면 라벨에 가장 가까운 날짜가 마감일이다('마감일 2026.09.22' 등).
-            return start_d
+# ---------- 접수기간·마감일 판독 (2026-12-20 재작성) ----------
+# 고친 유형: ①'접수기간 내 제출 … 서류합격자 발표 12.23'처럼 라벨 뒤 다른 일정의 날짜를 마감으로 채택
+#  ②'12.15 ~ 12.20(일) … 합격자 발표 2026.12.22'에서 '~' 바로 뒤 연도 없는 끝날짜를 건너뛰고 발표일 채택
+#  ③'‘26. 12. 24' 두 자리 연도 · '12. 7.(월)~11.(금)' 일만 적힌 끝날짜 · '지원서 접수 가. 기간:' 라벨을 못 읽음
+_YDATE_RE = re.compile(r"(?:(20\d{2})|[‘’'\x60]\s*(\d{2}))\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})")
+_MDATE_RE = re.compile(r"(\d{1,2})\s*[.\-/월]\s*(\d{1,2})(?!\d)")
+_DONLY_RE = re.compile(r"(\d{1,2})\s*일?\s*\.?\s*[(（]\s*[월화수목금토일]")
+# 괄호는 전각 '（월）'도(김포 2026-11), 날짜 뒤 '일'도('2026년 10월 22일(목) ~', 응암) 받는다
+_RANGE_MARK_RE = re.compile(r"\s*일?\s*\.?\s*(?:[(（]\s*[^)）]{0,6}[)）])?\s*(?:(?:오전|오후)?\s*\d{1,2}\s*(?::\s*\d{2}|시)(?:\s*\d{1,2}\s*분)?)?\s*(?:[~∼〜～]|부터|[-–—](?=\s*\d))\s*")
+_TILDE_RE = re.compile(r"[~∼〜～]")
+# 접수와 무관한 일정 라벨 — 이 말 뒤의 날짜는 마감일이 아니다
+_OTHER_SCHED_RE = re.compile(r"발표|면접|합격|임용|근무|계약\s*기간|채용\s*기간|교육\s*기간|시험|심사|통보|게시\s*기간|공고\s*기간|출생")
+_DL_LABEL_RE = re.compile(r"(?:접수|제출|지원|모집|신청|원서)\s*(?:마감|기한)\s*(?:일시|일자|일)?|마감\s*(?:일시|일자|일)")
+_PERIOD_LABEL_RE = re.compile(
+    r"(?:원서|서류|지원서|입사\s*지원서|응시\s*원서)\s*(?:접수|제출)(?:\s*(?:기간|일시|일정))?"
+    r"|접수\s*(?:기간|일시|일정)|(?:신청|모집|지원|제출)\s*기간")
+_FULL_DT_RANGE_RE = re.compile(
+    r"(20\d{2})[.\-/](\d{1,2})[.\-/](\d{1,2})\.?\s*(?:\([^)]{0,4}\))?\s*\d{1,2}:\d{2}\s*[~∼〜]\s*"
+    r"(20\d{2})[.\-/](\d{1,2})[.\-/](\d{1,2})\.?\s*(?:\([^)]{0,4}\))?\s*\d{1,2}:\d{2}")
+
+
+def _ymd(y, mo, d):
+    try:
+        return date(y, mo, d).isoformat()
+    except ValueError:
+        return None
+
+
+def _ydate(m):
+    y = int(m.group(1)) if m.group(1) else 2000 + int(m.group(2))
+    return _ymd(y, int(m.group(3)), int(m.group(4)))
+
+
+def _range_end(after, start):
+    """범위 표시 바로 뒤 첫 날짜 → 끝날짜. 연도·월이 없으면 시작일에서 물려받고, 시작보다 이르면 해·달을 넘긴다."""
+    after = after.lstrip()
+    m = _YDATE_RE.match(after)
+    if m:
+        return _ydate(m)
+    m = _MDATE_RE.match(after)
+    if m:
+        y, mo, d = int(start[:4]), int(m.group(1)), int(m.group(2))
+        cand = _ymd(y, mo, d)
+        if cand and cand < start:
+            cand = _ymd(y + 1, mo, d)
+        return cand
+    m = _DONLY_RE.match(after)
+    if m:
+        y, mo, d = int(start[:4]), int(start[5:7]), int(m.group(1))
+        cand = _ymd(y, mo, d)
+        if cand and cand < start:
+            y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+            cand = _ymd(y, mo, d)
+        return cand
     return None
+
+
+def _sane(d):
+    """자격 기준일(출생일 등)·옛 날짜를 접수 날짜로 오인하지 않게 — 작년 이후만 인정."""
+    return bool(d) and int(d[:4]) >= datetime.now(timezone(timedelta(hours=9))).year - 1
+
+
+def _period_after(text, pos, deadline_label):
+    """라벨 끝(pos) 뒤에서 (시작일, 마감일) 판독. 다른 일정 라벨이 나오면 거기서 끊는다."""
+    win = text[pos: pos + 120]
+    cut = _OTHER_SCHED_RE.search(win)
+    if cut:
+        win = win[:cut.start()]
+    m = _YDATE_RE.search(win)
+    if not m or m.start() > 40:
+        return None
+    first = _ydate(m)
+    if not first:
+        return None
+    # (라벨 바로 뒤 날짜는 옛 날짜여도 그대로 쓴다 — 2020·2024년 옛 공고가 '마감일 없음'으로 되살아나지 않게)
+    rest = win[m.end():]
+    r = _RANGE_MARK_RE.match(rest)
+    if not r:
+        # 시각 표기가 특이해도('09:00시', '오전 9시 30분부터') 가까이에 '~'가 있으면 범위로 본다
+        t = _TILDE_RE.search(rest[:30])
+        if t:
+            end = _range_end(rest[t.end():], first)
+            if end and end >= first:
+                return first, end
+    if r:
+        end = _range_end(rest[r.end():], first)
+        return (first, end) if (end and end >= first) else (first, None)
+    return (None, first)        # 단일 날짜: '접수마감일 2026.12.20' · '접수기간: ~2026.12.24까지'
+
+
+def apply_period(html):
+    """상세 본문의 접수기간 → (시작일, 마감일). 못 읽은 쪽은 None.
+    우선순위: ①접수기간 라벨의 범위 ②명시 마감 라벨 ③'날짜 시각 ~ 날짜 시각' 머리글(채용시스템).
+    범위인데 끝을 못 읽으면('별도 공지시까지') 마감일은 None — 시작일을 마감으로 단정하지 않는다."""
+    text = BeautifulSoup(html or "", "lxml").get_text(" ", strip=True)
+    single = None
+    open_ended = None
+    for m in _PERIOD_LABEL_RE.finditer(text):
+        got = _period_after(text, m.end(), False)
+        if not got:
+            continue
+        st, dl = got
+        if st and dl:
+            return st, dl
+        if st and not dl and open_ended is None:
+            open_ended = st
+        if dl and not st and single is None:
+            single = dl
+    for m in _DL_LABEL_RE.finditer(text):
+        got = _period_after(text, m.end(), True)
+        if got and got[1]:
+            return open_ended, got[1]
+    if open_ended:
+        return open_ended, None
+    if single:
+        return None, single
+    m = _FULL_DT_RANGE_RE.search(text)
+    if m:
+        st = _ymd(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        dl = _ymd(int(m.group(4)), int(m.group(5)), int(m.group(6)))
+        if st and dl and dl >= st and _sane(dl):
+            return st, dl
+    return None, None
+
+
+def extract_deadline(html):
+    """상세 페이지에서 '접수 마감일' 추출. 못 찾으면 None → 안전만료로만 처리(열린 공고 오숨김 방지)."""
+    return apply_period(html)[1]
 
 
 def extract_apply_start(html):
-    """상세 페이지 접수기간의 '시작일'을 추출(첫 날짜). 시작일이 미래면 '접수예정'으로 표시하기 위함."""
-    soup = BeautifulSoup(html, "lxml")
-    text = soup.get_text(" ", strip=True)
-    for ctx in ("접수기간", "접수 기간", "신청기간", "신청 기간", "모집기간", "지원기간", "원서접수", "접수일시"):
-        idx = text.find(ctx)
-        if idx != -1:
-            window = text[idx: idx + 90]
-            dates = [d for d in (_to_date(m) for m in DATE_RE.finditer(window)) if d]
-            if dates:
-                return dates[0]   # 첫 날짜 = 접수 시작일
-    return None
+    """상세 페이지 접수기간의 '시작일'. 시작일이 미래면 '접수예정'으로 표시하기 위함."""
+    return apply_period(html)[0]
 
 
 def extract_posted(html):
@@ -835,6 +995,12 @@ def extract_posted(html):
             m = DATE_RE.search(text[idx: idx + 40])
             if m:
                 d = _to_date(m)
+                if d:
+                    return d
+            # 그누보드형 '작성일 24-01-10 15:10' (두 자리 연도) — 종로구립도서관 2026-12-20
+            m = re.search(r"(?<!\d)(\d{2})-(\d{1,2})-(\d{1,2})(?!\d)", text[idx: idx + 30])
+            if m:
+                d = _ymd(2000 + int(m.group(1)), int(m.group(2)), int(m.group(3)))
                 if d:
                     return d
     return None
@@ -864,7 +1030,15 @@ def deadline_from_title(title, posted=None, fallback_year=None):
     def _mk(mo, d, y):
         got = _compose_md(mo, d, y, posted)
         if got is None and y is None and fallback_year:
-            got = _compose_md(mo, d, fallback_year, None)
+            # 연도 단서가 없으면 오늘에 가장 가까운 해(12월에 '1.5 마감'을 올해 1월로 읽어 버리지 않게)
+            today = datetime.now(timezone(timedelta(hours=9))).date()
+            best = None
+            for yy in (today.year - 1, today.year, today.year + 1):
+                c = _ymd(yy, mo, d)
+                if c and (best is None or abs((date.fromisoformat(c) - today).days)
+                          < abs((date.fromisoformat(best) - today).days)):
+                    best = c
+            got = best
         return got
 
     last = None
@@ -878,7 +1052,11 @@ def deadline_from_title(title, posted=None, fallback_year=None):
     m = TITLE_DL_RE2.search(title)
     if m:
         return _mk(int(m.group(1)), int(m.group(2)), None)
-    return None
+    for m in TITLE_DL_RE3.finditer(title):
+        got = _mk(int(m.group(2)), int(m.group(3)), int(m.group(1)) if m.group(1) else None)
+        if got:
+            last = got
+    return last
 
 
 # 제목의 임용일: "(26.08.18.임용)", "26.8.7 임용" 등 — 이 날짜가 지나면 접수는 이미 종료됨
@@ -894,6 +1072,56 @@ def appointment_date_from_title(title):
     if not m:
         return None
     return _compose_md(int(m.group(2)), int(m.group(3)), 2000 + int(m.group(1)), None)
+
+
+# 통합 포털(사람인·잡코리아) 도서관 탭 공통 오탐 배제어 — 한 곳에만 두면 다른 포털로 같은 오탐이 들어온다
+# (2026-12-20: 잡코리아는 영어학원을 막는데 사람인 쪽 '영어 학원 사서'·'수학·영어 학습관리 선생님'이 통과)
+PORTAL_LIB_EXCLUDES = (
+    "미화", "청소", "경비", "방호", "조리", "취사", "운전", "셔틀", "주차",
+    "베이커리", "바리스타", "카페", "제과", "제빵", "물류", "택배", "배달",
+    "영업", "판매", "매장", "텔레마케터", "상담원", "인테리어",
+    "영어도서관", "영어학원", "어학원", "영어 학원", "수학학원", "보습학원", "입시학원",
+    "학습관리", "공부방", "교습소", "학원 사서", "학원 조교", "리딩", "영어대화",
+    "파트너 모집", "유치", "프리랜서",
+)
+
+
+# 제목에 직무가 안 드러나는 기관 공채('2026-10차 서초문화재단 직원 채용 공고' = 개관시간연장사서 9명)
+GENERIC_JOB_TITLE_RE = re.compile(r"직원|근로자|기간제|공무직|인력|채용\s*공고|공개\s*채용|통합\s*채용|채용$")
+_LIB_BODY_RE = re.compile(r"사서(?!\s*자격)|도서관|문헌정보")   # '자료실'은 일반 게시판 이름이라 뺌(종로문화재단)
+_LIB_BODY_FALSE_RE = re.compile(r"(?:공|회|구|복|인|감|행|입|심|조|수|문)사서|사서(?:비스|울|함|류|지)")
+
+
+_CHROME_SEL = ",".join(f'[{a}*="{w}"]' for a in ("class", "id")
+                       for w in ("menu", "gnb", "lnb", "snb", "footer", "header", "sitemap", "quick", "family", "nav"))
+
+
+def _lib_hits(html):
+    """본문만 센다 — 메뉴·머리글·바닥글의 'OO도서관' 시설 목록은 빼고(종로문화재단 2026-12-20 오판정)."""
+    soup = BeautifulSoup(html or "", "lxml")
+    for el in soup.find_all(["nav", "header", "footer", "script", "style", "select", "noscript"]):
+        el.decompose()
+    for el in soup.select(_CHROME_SEL):
+        el.decompose()
+    t = soup.get_text(" ", strip=True)
+    return len(_LIB_BODY_RE.findall(_LIB_BODY_FALSE_RE.sub(" ", t)))
+
+
+def body_has_library_job(detail_html, list_html):
+    """상세 본문에 사서·도서관 자리가 있는가. 메뉴·바닥글의 'OO도서관' 링크는 목록 쪽에도
+    똑같이 있으므로, 목록 쪽보다 본문에 2번 이상 더 나올 때만 인정한다."""
+    return _lib_hits(detail_html) >= _lib_hits(list_html) + 2
+
+
+def title_year(title):
+    """제목의 'NNNN년' 연도(없으면 None). '2020년 작은도서관 순회사서 채용 공고' 같은 옛 글 거르기용."""
+    m = re.search(r"(20\d{2})\s*년", title or "")
+    return int(m.group(1)) if m else None
+
+
+def portal_lib_excluded(title, corp=""):
+    t = f"{title} {corp}"
+    return any(w in t for w in PORTAL_LIB_EXCLUDES)
 
 
 # ── 사람인 '도서관사서' 분류 목록에서 제목에 사서·도서관이 없는 공고 보강(2026-11-26)
@@ -918,6 +1146,33 @@ def saramin_body_has_librarian(html):
 
 
 _SARAMIN_DDAY = re.compile(r"D-(\d+)")
+
+
+def saramin_deadline(dt, today):
+    """사람인 마감 표기 → 'YYYY-MM-DD' 또는 None. 도서관·기록관리 수집기 공용.
+    'D-N'·'오늘마감'·'내일마감'·'18시마감'(=오늘 18시)·'~12.28(월)'·'~ 12/24(목)'.
+    (2026-12-20: '내일마감'·'18시마감'을 몰라 파주문화재단 등 마감 하루 전 공고의 마감일이 비었다)
+    상시채용·수시채용·채용시·진행예정 → None."""
+    from datetime import date, timedelta
+    dt = " ".join((dt or "").split())
+    m = _SARAMIN_DDAY.search(dt)
+    if m:
+        return (today + timedelta(days=int(m.group(1)))).isoformat()
+    if re.search(r"오늘\s*마감|\d{1,2}\s*시\s*마감", dt):
+        return today.isoformat()
+    if re.search(r"내일\s*마감", dt):
+        return (today + timedelta(days=1)).isoformat()
+    m2 = re.search(r"~\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})", dt)
+    if m2:
+        mo, d = int(m2.group(1)), int(m2.group(2))
+        try:
+            cand = date(today.year, mo, d)
+            if cand < today:                        # 월/일이 지났으면 이듬해
+                cand = date(today.year + 1, mo, d)
+            return cand.isoformat()
+        except ValueError:
+            return None
+    return None
 # 지역명 → (region, 서울/경기 여부). 사이트 탭이 서울/경기뿐이라 그 외 지역은 버림.
 _SARAMIN_REGION = {"서울": "서울", "경기": "경기"}
 
@@ -927,7 +1182,6 @@ def extract_saramin(html, base_url, today):
     - 지역: .work_place('서울 영등포구 외') → region/district. 서울·경기 외는 제외(사이트 범위).
     - 마감일: .support_detail .date 의 'D-N' → today+N일(절대날짜), '오늘마감'→today, 상시/수시→None.
     today = date 객체(만료·D-day 환산 기준)."""
-    from datetime import date, timedelta
     soup = BeautifulSoup(html, "lxml")
     out = []
     for row in soup.select("div.list_item, .item_recruit"):
@@ -965,22 +1219,7 @@ def extract_saramin(html, base_url, today):
         deadline = None
         dd = row.select_one(".support_detail .date") or row.select_one(".date")
         if dd:
-            dt = dd.get_text(" ", strip=True)
-            m = _SARAMIN_DDAY.search(dt)
-            m2 = re.search(r"~\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})", dt)  # ~09.13(토) 형식
-            if m:
-                deadline = (today + timedelta(days=int(m.group(1)))).isoformat()
-            elif "오늘마감" in dt or "오늘 마감" in dt:
-                deadline = today.isoformat()
-            elif m2:
-                mo, d = int(m2.group(1)), int(m2.group(2))
-                try:
-                    cand = date(today.year, mo, d)
-                    if cand < today:                        # 월/일이 지났으면 이듬해
-                        cand = date(today.year + 1, mo, d)
-                    deadline = cand.isoformat()
-                except ValueError:
-                    pass
+            deadline = saramin_deadline(dd.get_text(" ", strip=True), today)
             # 상시채용/수시채용/채용시/표기없음 → None(만료 안 함)
         out.append({"title": title, "url": url, "posted": None, "deadline": deadline,
                     "region": region, "district": district})

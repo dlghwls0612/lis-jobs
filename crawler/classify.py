@@ -12,9 +12,11 @@ def _today(today=None):
 
 
 def is_result_post(title, settings):
-    """합격자/전형결과 공고 여부(→ 공고 목록에서 제외하고 종료판정에 사용)."""
+    """합격자/전형결과 공고 여부(→ 공고 목록에서 제외하고 종료판정에 사용).
+    띄어쓰기는 무시하고 비교한다 — '면접 대상'만 있으면 '면접대상자'를 놓친다(군포 2026-12-20)."""
     kws = settings.get("closure", {}).get("result_keywords", [])
-    return any(k in title for k in kws)
+    t = "".join((title or "").split())
+    return any("".join(k.split()) in t for k in kws if k.strip())
 
 
 def is_library_relevant(title, settings):
