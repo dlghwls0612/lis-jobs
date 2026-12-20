@@ -132,5 +132,56 @@ b = {"url": "https://b/2", "sid": "y", "source": "통합포털(클린아이 잡�
      "deadline": f"{Y}-12-20"}
 check("붙여쓰기만 다른 같은 공고 병합", D.are_duplicate_jobs(a, b), True)
 
+# ── 첨부·접수 페이지·그림(crawler/attach.py, 2026-12-20) ──────────
+import io
+import zipfile
+from urllib.parse import quote
+from crawler import attach as A  # noqa: E402
+
+buf = io.BytesIO()
+with zipfile.ZipFile(buf, "w") as z:
+    z.writestr("mimetype", "application/hwp+zip")
+    z.writestr("Contents/section0.xml",
+               '<?xml version="1.0" encoding="UTF-8"?>'
+               '<hs:sec xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" '
+               'xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph">'
+               '<hp:p><hp:run><hp:t>가. 접수기간: ' + str(Y) + '. 12. 21.(월) ~ 12. 28.(월) 18:00</hp:t></hp:run></hp:p>'
+               '<hp:p><hp:run><hp:t>나. 서류전형 합격자 발표: ' + str(Y) + '. 12. 31.</hp:t></hp:run></hp:p></hs:sec>')
+k, t = A.text_from_bytes(buf.getvalue())
+check("첨부 hwpx 형식 판별", k, "hwpx")
+check("첨부 hwpx 글자에서 접수기간(뒤 발표일 아님)", A.deadline_from_text(t), (f"{Y}-12-28", f"{Y}-12-21"))
+check("첨부 날짜가 게시일보다 앞서면 버림(옛 공고문·오인식)",
+      A.deadline_from_text(f"접수기간: {Y - 1}. 3. 2.(월) ~ 3. 9.(월)", posted=f"{Y}-01-05"), (None, None))
+
+page = ('<html><body><script>function goDownload(a, b, c) { var url = '
+        '"https://eminwon.example.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=" + encodeURIComponent(a); }</script>'
+        '<a href="/dn?f=1">응시원서 및 개인정보 동의서.hwp</a>'
+        '<a href="/dn?f=2">2027년 도서관 기간제 채용 공고.hwp</a>'
+        '<a href="#" onclick="goDownload(\'채용 공고문.hwpx\', \'sys_1.hwpx\', \'/up/2026\'); return false;">채용 공고문.hwpx</a>'
+        '<a href="/dn?f=3">공고문 1.jpg</a></body></html>')
+got = A.find_files(page, "https://www.example.go.kr/board/view.do?id=9")
+check("첨부 고르기: 서식(원서·동의서) 빼고 공고문만", [(n, kd) for n, u, kd in got],
+      [("2027년 도서관 기간제 채용 공고.hwp", "text"), ("채용 공고문.hwpx", "text"), ("공고문 1.jpg", "img")])
+check("새올 고시공고 자바스크립트 첨부 주소 복원", got[1][1] if len(got) > 1 else None,
+      "https://eminwon.example.go.kr/emwp/jsp/ofr/FileDown.jsp?user_file_nm=" + quote("채용 공고문.hwpx")
+      + "&sys_file_nm=sys_1.hwpx&file_path=/up/2026")
+
+body = ('<div class="content"><p>*채용 온라인 접수 페이지 링크 : http://recruit.incruit.com/jongrofac/</p>'
+        '<a href="https://www.youtube.com/watch?v=x">홍보 영상</a></div>')
+check("본문에 걸린 외부 접수 페이지 찾기",
+      A.find_recruit_links(html(body), "https://www.jfac.or.kr/site/main/archive/post/1"),
+      ["http://recruit.incruit.com/jongrofac/"])
+txt = "\n".join([f"{Y}-12-01 09:00 ~ {Y}-12-10 18:00", "2026년 제8차 종로문화재단 직원 공개모집 공고", "자세히 보기",
+                 f"{Y}-12-15 09:00 ~ {Y}-12-24 18:00", "2026년 제9차 종로문화재단 직원 공개모집 공고", "자세히 보기"])
+check("접수 페이지: 여러 공고 중 같은 제목 옆 기간만",
+      A.deadline_near_title(txt, "2026년 제9차 종로문화재단 직원 공개모집 공고")[0], f"{Y}-12-24")
+
+saved = (A.olefile, A.pypdf, A._TES_OK)
+A.olefile, A.pypdf, A._TES_OK = None, None, False
+check("부품 없음: hwp 건너뜀(오류 없이)", A.text_from_bytes(b"\xd0\xcf\x11\xe0" + b"\0" * 600), ("hwp", None))
+check("부품 없음: pdf 건너뜀", A.text_from_bytes(b"%PDF-1.4 x"), ("pdf", None))
+check("부품 없음: 글자 인식 건너뜀", A.ocr_bytes(b"\xff\xd8\xff" + b"\0" * 100), None)
+A.olefile, A.pypdf, A._TES_OK = saved
+
 print(f"\n{'실패 ' + str(len(fails)) + '건' if fails else '전부 통과'}")
 sys.exit(1 if fails else 0)

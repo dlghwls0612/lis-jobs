@@ -35,6 +35,7 @@ from . import parsers
 from . import classify
 from . import dedup
 from . import records
+from . import attach
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "sources.yaml"
@@ -57,6 +58,7 @@ PAGE_LOOKBACK_DAYS = 60 # 이 쪽의 가장 오래된 글이 이보다 오래됐
 # 이전 목록을 그대로 재사용하고 사이트에 배너가 뜨므로 공고가 사라지지는 않는다.
 MAX_RUNTIME_MIN = 45
 BODY_CAP = 5          # 소스당 '제목에 직무 없는 공채' 본문 확인 상한
+ATTACH_CAP = 4        # 소스당 첨부·접수 페이지·그림에서 마감일 찾기 상한(전체 상한은 attach.RUN_BUDGET)
 # 도서관 외 업무도 뽑는 '모기관' 게시판(→ 도서관/사서 키워드 필수)
 PARENT_HINTS = ("문화재단", "시설", "공단", "문화원", "진흥원", "시청", "구청", "군청")
 
@@ -290,6 +292,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     # (수원시청 시간초과 12-20, 성남·포천 12-19, 사람인 12-18 …)가 다음 날까지 '수집 실패'로 남지 않게.
     work = list(sources)
     retried = set()
+    attach.reset_budget()
     for i, s in enumerate(work):
         # 시간 상한 초과: 남은 소스는 손대지 않고 '수집 실패'로 넘겨 이전 목록을 재사용시킨다
         # (중간에 그냥 끊으면 남은 도서관들의 공고가 그날 통째로 사라짐)
@@ -368,6 +371,8 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         kept = 0
         details_used = 0
         body_used = 0       # 제목에 직무가 없는 기관 공채의 본문 확인(상세 상한과 따로)
+        attach_used = 0     # 첨부·외부 접수 페이지·그림 판독(상세 상한과 따로)
+        expired_urls = set()  # 오늘 마감일을 확인해 뺀 공고 — 어제 있던 공고가 빠진 이유가 설명됨
         for c in cands:
             # 목록이 말줄임(…)으로 자른 제목은 상세에서 전체 제목을 먼저 회수한다 —
             # 결과공고 판정어('합격자')가 잘려 나가면 필터를 빠져나간다(광명 '서류전형 합…').
@@ -456,11 +461,31 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
                     details_used += 1
                     time.sleep(delay)
 
+            # 본문에도 제목에도 마감일이 없으면 첨부(hwpx·hwp·pdf·그림)와 본문에 걸린 외부 접수 페이지에서 찾는다.
+            # 공고문을 첨부로만 올리는 곳(중랑 hwpx·고덕 hwp·구로·아현 그림·종로문화재단 인크루트)은
+            # 마감일 없이 안전만료까지 남아, 이미 마감된 공고가 열린 공고로 보였다(2026-12-20).
+            # 목록을 데이터(API)로 받는 소스는 상세를 열지 않으므로(중랑문화재단) 여기서 브라우저로 연다.
+            # 게시 뒤 안전만료 기간이 이미 지난 옛 글은 어차피 빠지므로 판독하지 않는다(시간 보호).
+            if deadline is None and title_dl is None and details and not is_saramin \
+                    and (dhtml is not None or api) and attach_used < ATTACH_CAP \
+                    and not classify.is_safety_expired(
+                        c["posted"] or _first_seen(parsers.canon_url(c["url"])), settings):
+                attach_used += 1
+                try:
+                    a_dl, a_start, a_how = attach.find_deadline(dhtml or "", c["url"], title, s["engine"],
+                                                                settings, c["posted"])
+                except Exception:
+                    a_dl = a_start = a_how = None
+                if a_dl:
+                    deadline, open_start = a_dl, open_start or a_start
+                    print(f"    ▸ 마감일 {a_dl} ← {a_how}: {title[:40]}")
+
             # 상세에서 마감일을 못 읽었으면 제목에 박힌 마감일('~8/28까지', '(~8.17)')로 보조 판정
             if deadline is None:
                 deadline = title_dl
 
             if classify.is_expired(deadline):
+                expired_urls.add(parsers.canon_url(c["url"]))
                 continue
             # 게시일이 없으면 '처음 수집한 날'을 안전만료 기준으로 —
             # 날짜가 하나도 없는 항목이 목록에 영구히 남는 것 방지(오수집·재게시 잔류 차단)
@@ -522,7 +547,11 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             failures.append({"id": s["id"], "name": s["name"], "reason": "empty"})
         # 후보는 나오는데 최종 수집이 0이 된 경우 — 위 '구조변경 의심'이 못 잡는 사각지대다.
         # (제목 형식이 바뀌어 필터에 걸리거나, 마감일 오독으로 전부 만료 처리된 경우)
-        elif kept == 0 and prev_live:
+        # 단, 어제 있던 공고가 전부 '오늘 마감일을 확인해 뺀 공고'면 이유가 분명하니 경고하지 않는다
+        # (첨부·그림에서 마감일을 처음 읽어 이미 마감된 공고가 빠지는 경우 — 구로·고덕·아현 2026-12-20).
+        elif kept == 0 and prev_live and any(
+                _live(j) and parsers.canon_url(j.get("url", "")) not in expired_urls
+                for j in prev_by_sid.get(s["id"], [])):
             dropped.append({"id": s["id"], "name": s["name"],
                             "prev": prev_live, "cands": len(cands)})
         time.sleep(delay)
@@ -722,9 +751,9 @@ def write(cfg, jobs, failures=None, out=OUT, unreadable=None, rec_count=None, lo
     if rec_count is not None:
         payload["meta"]["records"] = {"job_count": rec_count}
     if log:
-        payload["meta"]["log"] = log
+        payload["meta"]["log"] = log     # 그날 수집 로그 전문(사이트 화면에는 안 씀)
     if seen:
-        payload["meta"]["seen"] = seen   # 최근 45일 본 공고(NEW·처음 본 날 판정용, 화면에는 안 씀)   # 그날 수집 로그 전문(사이트 화면에는 안 씀)
+        payload["meta"]["seen"] = seen   # 최근 45일 본 공고(NEW·처음 본 날 판정용, 화면에는 안 씀)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(f"\n{out.name} 작성: {out} (공고 {len(jobs)}건)")
