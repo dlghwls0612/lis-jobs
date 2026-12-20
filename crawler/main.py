@@ -706,7 +706,8 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         pty = parsers.title_year(ptitle)
         if pty and pty < _now().year - 1:
             continue
-        if any(parsers.canon_url(u) in cand_urls_today for u in _urls(p)):
+        # 도서관 탭에서 거른 후보만 해당 — 같은 사람인 공고가 도서관 검색엔 걸러지고 기록관리 탭엔 유효할 수 있다(KBS아카이브)
+        if grp == "L" and any(parsers.canon_url(u) in cand_urls_today for u in _urls(p)):
             continue
         if any(parsers.canon_url(u) in today_urls for u in _urls(p)) or _tkey(grp, p) in today_tk \
                 or (_tkey0(grp, p) and _tkey0(grp, p) in today_tk0):
