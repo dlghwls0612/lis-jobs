@@ -1,14 +1,14 @@
 {
   "meta": {
     "project": "lis-jobs (서울·경기 사서·기록관리 채용 수집기)",
-    "collected_at": "2026-12-22 18:37",
-    "job_count": 68,
+    "collected_at": "2026-12-23 05:36",
+    "job_count": 64,
     "failures": [],
     "unreadable": [],
     "records": {
       "job_count": 17
     },
-    "log": "\n총 소스: 105개\n  지역   서울:55 · 경기:45 · 사서교사:5\n  파서   egov:41 · sen:24 · custom:19 · spa:8 · apijson:3 · gnuboard:3 · asp:3 · incruit:2 · fairyhr:1 · saramin:1\n  엔진   httpx:85 · playwright:20\n\n=== 수집 시작 ===\n  · [서울/강남구] 강남문화재단 직원채용: 0건 (후보 19)\n  · [서울/강남구] 강남구립도서관 통합포털(직영): 0건 (후보 10)\n  · [서울/강동구] 강동문화재단: 0건 (후보 1)\n  · [서울/강북구] 강북구도시관리공단: 0건 (후보 20)\n  · [서울/강서구] 강서구립도서관 통합(민간위탁): 0건\n  · [서울/관악구] 관악문화재단: 0건 (후보 20)\n  · [서울/광진구] 광진구시설관리공단: 0건 (후보 1)\n    ▸ 마감일 2026-12-14 ← 그림 글자 인식: 구로문화원 구립도서관 직원 채용 공고\n  · [서울/구로구] 구로문화원(구로구립도서관): 0건 (후보 6)\n  · [서울/금천구] 금천문화재단: 0건 (후보 9)\n  · [서울/노원구] 노원문화재단: 0건 (후보 1)\n  · [서울/도봉구] 도봉문화재단: 0건 (후보 9)\n  · [서울/동대문구] 동대문구시설관리공단(구립도서관 5개관): 0건 (후보 9)\n    ▸ 첨부·그림에서 사서·도서관 자리 확인: 2026년 제15차 직원 채용 공고\n    ▸ 마감일 2026-12-24 ← 그림 글자 인식: 2026년 제15차 직원 채용 공고\n    ▸ 첨부·그림에서 사서·도서관 자리 확인: 2026년 제14차 직원 채용 공고\n    ▸ 마감일 2026-12-24 ← 그림 글자 인식: 2026년 제14차 직원 채용 공고\n  ✓ [서울/동작구] 동작문화재단: 2건\n  · [서울/마포구] 마포구립도서관 통합(구청 직영): 0건\n  · [서울/서대문구] 서대문구청(서대문구립도서관): 0건 (후보 2)\n    ▸ 첨부·그림에서 사서·도서관 자리 확인: 2026-10차 서초문화재단 직원 채용 공고\n  ✓ [서울/서초구] 서초문화재단: 1건\n  ✓ [서울/성동구] 성동문화재단: 1건\n  ✓ [서울/성북구] 성북문화재단: 13건\n  · [서울/송파구] 송파문화재단 도서관지원팀: 0건\n  · [서울/양천구] 양천문화재단: 0건 (후보 10)\n  · [서울/영등포구] 영등포문화재단: 0건 (후보 13)\n  · [서울/용산구] 용산구시설관리공단: 0건 (후보 15)\n  · [서울/용산구] 용산구청 교육지원과(작은도서관 연장사서): 0건 (후보 27)\n  · [서울/은평구] 은평구공공도서관(직영): 0건 (후보 16)\n    ▸ 마감일 2026-12-24 ← 접수 페이지: 2026년 제9차 종로문화재단 직원 공개모집 공고\n  ✓ [서울/종로구] 종로문화재단: 1건\n  · [서울/종로구] 종로구립도서관 통합(순회·기간제): 0건 (후보 3)\n    ▸ 마감일 2026-12-28 ← 첨부 hwp: 채용공고 어울림도서관 개관시간연장 지원사업 근로자 채용 공고\n    ▸ 마감일 2026-12-21 ← 첨부 hwp: 채용공고 가온도서관 개관시간연장 지원사업 근로자 채용 공고\n    ▸ 마감일 2026-12-21 ← 첨부 hwp: 채용공고 2027년 중구구립도서관 단시간근로자 근로자 채용 공고\n  ✓ [서울/중구] 중구문화재단(충무아트센터): 1건\n    ▸ 마감일 2026-12-31 ← 첨부 pdf: 양원숲속도서관‧면목정보도서관 시간제근로자 채용 공고\n    ▸ 마감일 2026-12-28 ← 첨부 hwpx: 중화어린이도서관 및 작은도서관시간제근로자 신규채용 공고\n    ▸ 마감일 2026-12-28 ← 첨부 pdf: 중화어린이도서관 및 작은도서관시간제근로자 신규채용 공고\n  ✓ [서울/중랑구] 중랑문화재단: 3건\n  · [서울/전역·통합] 서울도서관(서울시립): 0건 (후보 9)\n  ✓ [서울/전역·통합] 통합포털 도서관/사서(사람인): 2건\n  · [서울/전역·통합] 국립중앙도서관: 0건 (후보 16)\n  · [서울/전역·통합] 국립어린이청소년도서관: 0건 (후보 7)\n  · [서울/전역·통합] 국립장애인도서관: 0건 (후보 7)\n  · [서울/강남구] 강남도서관(교육청): 0건 (후보 8)\n  · [서울/강남구] 개포도서관(교육청): 0건\n  · [서울/강동구] 강동도서관(교육청): 0건 (후보 4)\n  · [서울/강동구] 고덕평생학습관(교육청): 0건 (후보 5)\n  · [서울/강서구] 강서도서관(교육청): 0건 (후보 8)\n  · [서울/구로구] 고척도서관(교육청): 0건 (후보 9)\n  · [서울/구로구] 구로도서관(교육청): 0건 (후보 6)\n  · [서울/용산구] 남산도서관(교육청): 0건 (후보 9)\n  · [서울/용산구] 용산도서관(교육청): 0건 (후보 6)\n  · [서울/노원구] 노원평생학습관(교육청): 0건 (후보 10)\n  ✓ [서울/도봉구] 도봉도서관(교육청): 1건\n  · [서울/동대문구] 동대문도서관(교육청): 0건 (후보 6)\n  · [서울/동작구] 동작도서관(교육청): 0건 (후보 8)\n  · [서울/마포구] 마포평생학습관(교육청): 0건 (후보 8)\n  · [서울/마포구] 마포평생학습관 아현분관(교육청): 0건 (후보 7)\n  · [서울/서대문구] 서대문도서관(교육청): 0건 (후보 5)\n  · [서울/송파구] 송파도서관(교육청): 0건 (후보 5)\n  · [서울/양천구] 양천도서관(교육청): 0건 (후보 7)\n  · [서울/종로구] 어린이도서관(교육청): 0건 (후보 3)\n  · [서울/종로구] 정독도서관(교육청): 0건 (후보 8)\n  · [서울/종로구] 종로도서관(교육청): 0건 (후보 6)\n  · [서울/영등포구] 영등포평생학습관(교육청): 0건 (후보 8)\n  · [경기/전역·통합] 경기도서관(경기도청 직영): 0건 (후보 2)\n  · [경기/전역·통합] 경기문화재단: 0건 (후보 16)\n  ✓ [경기/전역·통합] 경기 교육도서관(교육청): 1건\n  · [경기/수원시] 수원시 도서관사업소: 0건 (후보 5)\n  · [경기/수원시] 수원시청(사서직·임기제): 0건 (후보 21)\n  ✓ [경기/성남시] 성남시도서관사업소: 1건\n  · [경기/성남시] 성남시청(사서 공무원·기간제): 0건 (후보 1)\n  · [경기/고양시] 고양시도서관센터: 0건 (후보 1)\n  · [경기/고양시] 고양특례시청 채용공고: 0건 (후보 23)\n  ✓ [경기/용인시] 용인시도서관사업소: 1건\n  · [경기/부천시] 부천시립도서관(시 직영): 0건 (후보 13)\n  · [경기/부천시] 부천시청 채용공고: 0건 (후보 29)\n  · [경기/부천시] 한국만화영상진흥원(만화도서관): 0건 (후보 11)\n  · [경기/부천시] 부천문화재단(예술정보도서관): 0건 (후보 2)\n  · [경기/안산시] 안산시 도서관(직영): 0건\n  · [경기/안양시] 안양시립도서관(시 직영): 0건 (후보 30)\n  · [경기/남양주시] 남양주시도서관(정약용도서관): 0건 (후보 10)\n  · [경기/화성시] 화성시문화관광재단(시립도서관 위탁): 0건 (후보 16)\n  · [경기/평택시] 평택시도서관(시 직영): 0건 (후보 11)\n  · [경기/의정부시] 의정부시 도서관(시 직영): 0건 (후보 1)\n  · [경기/시흥시] 시흥시 도서관(시 직영): 0건 (후보 1)\n  ✓ [경기/광명시] 광명시립도서관(시 직영): 3건\n  · [경기/군포시] 군포시도서관(시 직영): 0건 (후보 20)\n  ✓ [경기/이천시] 이천시립도서관(시 직영): 3건\n  · [경기/양주시] 양주시립도서관(시 직영): 0건 (후보 20)\n  · [경기/오산시] 오산시중앙도서관(시 직영): 0건 (후보 3)\n  · [경기/구리시] 구리시립도서관(시 직영): 0건 (후보 3)\n  · [경기/안성시] 안성시립도서관(안성맞춤도서관 등): 0건 (후보 3)\n  ✓ [경기/포천시] 포천시립도서관(시 직영): 1건\n  · [경기/의왕시] 의왕시 도서관(시 직영): 0건 (후보 3)\n  · [경기/하남시] 하남시 도서관(하남문화재단 운영): 0건 (후보 25)\n  · [경기/동두천시] 동두천시립도서관(시 직영): 0건 (후보 24)\n  · [경기/과천시] 과천시 정보과학도서관(시 직영): 0건 (후보 8)\n  · [경기/파주시] 파주중앙도서관(시 직영): 0건 (후보 27)\n  · [경기/양평군] 양평군립도서관(군 직영): 0건 (후보 3)\n  · [경기/가평군] 가평군립도서관(군 직영): 0건 (후보 16)\n  · [경기/연천군] 연천군립도서관(군 직영): 0건 (후보 15)\n  · [경기/김포시] 김포시립도서관(장기도서관 등): 0건 (후보 4)\n  · [경기/김포시] 김포시청 채용공고: 0건 (후보 21)\n  · [경기/김포시] 김포문화재단 직원채용: 0건 (후보 15)\n  ✓ [경기/광주시] 광주시립도서관(중앙도서관 등): 1건\n  · [경기/광주시] 광주시청 채용시험정보: 0건 (후보 10)\n  · [경기/광주시] 광주시문화재단(남한산성아트홀): 0건 (후보 6)\n  · [경기/여주시] 여주시립도서관(여주도서관 등): 0건 (후보 4)\n  · [경기/여주시] 여주시청 시험정보: 0건 (후보 30)\n  · [사서교사/서울] 기간제 사서교사(서울교육일자리포털): 0건 (후보 2)\n  · [사서교사/서울] 정교사 임용(서울시교육청): 0건 (후보 10)\n  · [사서교사/경기] 기간제 사서교사(경기도교육청 구인구직): 0건 (후보 1)\n  · [사서교사/경기] 정교사 임용(경기도교육청): 0건 (후보 10)\n  · [사서교사/서울] 교육공무직 사서실무사(서울시교육청): 0건 (후보 1)\n\n=== 도서관 공유 통합 포털 수집 ===\n  ✓ [도서관·통합] 통합포털(클린아이 잡플러스): 5건\n  ✓ [도서관·통합] 통합포털(잡코리아): 10건\n  · [도서관·통합] 통합포털(잡알리오): 0건\n  ✓ [도서관·통합] 통합포털(나라일터): 2건\n\n=== 기록관리 수집 ===\n  · [기록관리] 기록관리·한국기록전문가협회: 0건\n  ✓ [기록관리] 기록관리·잡알리오: 2건\n  ✓ [기록관리] 기록관리·나라일터: 1건\n  · [기록관리] 기록관리·클린아이 잡플러스: 0건\n  ✓ [기록관리] 기록관리·사람인: 10건\n  ✓ [기록관리] 기록관리·잡코리아: 10건\n  ↺ 포털 검색에서 오늘 안 보인 마감 전 공고 3건 유지(최대 2일)\n  ⚠ 직접 수집 누락 의심: 화성시문화관광재단(시립도서관 위탁) — 포털에만 있는 공고 「(재)화성시문화관광재단 노을빛도서관 2027년 제1회 기간제근로자 채용공」\n\n[수집 급감] 1곳 — 어제는 유효 공고가 있었는데 오늘 0건:\n  · 화성시문화관광재단(시립도서관 위탁) (ggi-hwaseong-hcf) — 어제 1건 · 오늘 후보 16건 수집 0\n\n[마감일 미확인] 3건 / 전체 68건 · 상세 진입 상한(15) 도달 소스 1곳\n  · 성북문화재단 (후보 30건)\n\n=== 건강검진 ===  소스 115 · 성공 23 · 0건 92 · fetch실패 0 · 결과공고제외 478\n  [ZERO] sel-gangnam-gfac — cands=19 kept=0 pages=2\n  [ZERO] sel-gangnam-gnlib-hub — cands=10 kept=0 pages=1\n  [ZERO] sel-gangdong-gdfac — cands=1 kept=0 pages=1\n  [ZERO] sel-gangbuk-gbcmc — cands=20 kept=0 pages=2\n  [ZERO] sel-gangseo-lib — cands=0 kept=0 pages=2\n  [ZERO] sel-gwanak-gfac — cands=20 kept=0 pages=2\n  [ZERO] sel-gwangjin-fmc — cands=1 kept=0 pages=1\n  [ZERO] sel-guro-cc — cands=6 kept=0 pages=1\n  [ZERO] sel-geumcheon-gcfac — cands=9 kept=0 pages=1\n  [ZERO] sel-nowon-arts — cands=1 kept=0 pages=1\n  [ZERO] sel-dobong-dbfac — cands=9 kept=0 pages=1\n  [ZERO] sel-ddm-dfmc — cands=9 kept=0 pages=2\n  [ZERO] sel-mapo-lib — cands=0 kept=0 pages=1\n  [ZERO] sel-sdm-gu — cands=2 kept=0 pages=3\n  [DETAIL_CAP] sel-seongbuk-sbc — 상세 진입 15건 상한 도달 — 나머지는 마감일 미확인\n  [ZERO] sel-songpa-fac — cands=0 kept=0 pages=1\n  [ZERO] sel-yangcheon-yfac — cands=10 kept=0 pages=1\n  [ZERO] sel-ydp-ydpcf — cands=13 kept=0 pages=1\n  [ZERO] sel-yongsan-fmc — cands=15 kept=0 pages=2\n  [ZERO] sel-yongsan-gu — cands=27 kept=0 pages=3\n  [ZERO] sel-eunpyeong-eplib — cands=16 kept=0 pages=2\n  [ZERO] sel-jongno-lib — cands=3 kept=0 pages=2\n  [ZERO] sel-seoullib — cands=9 kept=0 pages=1\n  [ZERO] sel-nl — cands=16 kept=0 pages=2\n  [ZERO] sel-nlcy — cands=7 kept=0 pages=1\n  [ZERO] sel-nld — cands=7 kept=0 pages=1\n  [ZERO] sel-edu-gnlib — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-gplib — cands=0 kept=0 pages=2\n  [ZERO] sel-edu-gdlib — cands=4 kept=0 pages=1\n  [ZERO] sel-edu-gdllc — cands=5 kept=0 pages=1\n  [ZERO] sel-edu-gslib — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-gclib — cands=9 kept=0 pages=1\n  [ZERO] sel-edu-grlib — cands=6 kept=0 pages=1\n  [ZERO] sel-edu-nslib — cands=9 kept=0 pages=1\n  [ZERO] sel-edu-yslib — cands=6 kept=0 pages=1\n  [ZERO] sel-edu-nwllc — cands=10 kept=0 pages=1\n  [ZERO] sel-edu-ddmlib — cands=6 kept=0 pages=1\n  [ZERO] sel-edu-djlib — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-mpllc — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-ahyon — cands=7 kept=0 pages=1\n  [ZERO] sel-edu-sdmlib — cands=5 kept=0 pages=1\n  [ZERO] sel-edu-splib — cands=5 kept=0 pages=1\n  [ZERO] sel-edu-yclib — cands=7 kept=0 pages=1\n  [ZERO] sel-edu-childlib — cands=3 kept=0 pages=1\n  [ZERO] sel-edu-jdlib — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-jnlib — cands=6 kept=0 pages=1\n  [ZERO] sel-edu-ydpllc — cands=8 kept=0 pages=1\n  [ZERO] ggi-ggl — cands=2 kept=0 pages=1\n  [ZERO] ggi-ggcf — cands=16 kept=0 pages=1\n  [ZERO] ggi-suwon-lib — cands=5 kept=0 pages=1\n  [ZERO] ggi-suwon-city — cands=21 kept=0 pages=2\n  [ZERO] ggi-seongnam-city — cands=1 kept=0 pages=3\n  [ZERO] ggi-goyang-lib — cands=1 kept=0 pages=1\n  [ZERO] ggi-goyang-city — cands=23 kept=0 pages=3\n  [ZERO] ggi-bucheon-lib — cands=13 kept=0 pages=3\n  [ZERO] ggi-bucheon-city — cands=29 kept=0 pages=3\n  [ZERO] ggi-bucheon-komacon — cands=11 kept=0 pages=1\n  [ZERO] ggi-bucheon-bcf — cands=2 kept=0 pages=2\n  [ZERO] ggi-ansan-lib — cands=0 kept=0 pages=2\n  [ZERO] ggi-anyang-lib — cands=30 kept=0 pages=3\n  [ZERO] ggi-namyangju-lib — cands=10 kept=0 pages=1\n  [ZERO] ggi-hwaseong-hcf — cands=16 kept=0 pages=1\n  [ZERO] ggi-pyeongtaek-lib — cands=11 kept=0 pages=1\n  [ZERO] ggi-uijeongbu-lib — cands=1 kept=0 pages=1\n  [ZERO] ggi-siheung-lib — cands=1 kept=0 pages=3\n  [ZERO] ggi-gunpo-lib — cands=20 kept=0 pages=1\n  [ZERO] ggi-yangju-lib — cands=20 kept=0 pages=2\n  [ZERO] ggi-osan-lib — cands=3 kept=0 pages=3\n  [ZERO] ggi-guri-lib — cands=3 kept=0 pages=1\n  [ZERO] ggi-anseong-lib — cands=3 kept=0 pages=3\n  [ZERO] ggi-uiwang-lib — cands=3 kept=0 pages=1\n  [ZERO] ggi-hanam-lib — cands=25 kept=0 pages=3\n  [ZERO] ggi-ddc-lib — cands=24 kept=0 pages=3\n  [ZERO] ggi-gcheon-lib — cands=8 kept=0 pages=1\n  [ZERO] ggi-paju-lib — cands=27 kept=0 pages=3\n  [ZERO] ggi-yp-lib — cands=3 kept=0 pages=3\n  [ZERO] ggi-gp-lib — cands=16 kept=0 pages=2\n  [ZERO] ggi-ycheon-lib — cands=15 kept=0 pages=2\n  [ZERO] ggi-gimpo-lib — cands=4 kept=0 pages=3\n  [ZERO] ggi-gimpo-city — cands=21 kept=0 pages=3\n  [ZERO] ggi-gimpo-gcf — cands=15 kept=0 pages=3\n  [ZERO] ggi-gjcity-city — cands=10 kept=0 pages=2\n  [ZERO] ggi-gjcity-nsart — cands=6 kept=0 pages=1\n  [ZERO] ggi-yeoju-lib — cands=4 kept=0 pages=3\n  [ZERO] ggi-yeoju-city — cands=30 kept=0 pages=2\n  [ZERO] tea-seoul-gijegye — cands=2 kept=0 pages=3\n  [ZERO] tea-seoul-imyong — cands=10 kept=0 pages=2\n  [ZERO] tea-ggi-gijegye — cands=1 kept=0 pages=2\n  [ZERO] tea-ggi-imyong — cands=10 kept=0 pages=1\n  [ZERO] tea-seoul-gongmujik — cands=1 kept=0 pages=2\n  [ZERO] portal-alio — kept=0\n  [ZERO] records-karma — kept=0\n  [ZERO] records-cleaneye — kept=0\n  [MISSED] ggi-hwaseong-hcf — 포털에만 있음: (재)화성시문화관광재단 노을빛도서관 2027년 제1회 기간제근로자 채용공고\n",
+    "log": "\n총 소스: 105개\n  지역   서울:55 · 경기:45 · 사서교사:5\n  파서   egov:41 · sen:24 · custom:19 · spa:8 · apijson:3 · gnuboard:3 · asp:3 · incruit:2 · fairyhr:1 · saramin:1\n  엔진   httpx:85 · playwright:20\n\n=== 수집 시작 ===\n  · [서울/강남구] 강남문화재단 직원채용: 0건 (후보 19)\n  · [서울/강남구] 강남구립도서관 통합포털(직영): 0건 (후보 10)\n  · [서울/강동구] 강동문화재단: 0건 (후보 1)\n  · [서울/강북구] 강북구도시관리공단: 0건 (후보 20)\n  · [서울/강서구] 강서구립도서관 통합(민간위탁): 0건\n  · [서울/관악구] 관악문화재단: 0건 (후보 20)\n  · [서울/광진구] 광진구시설관리공단: 0건 (후보 1)\n    ▸ 마감일 2026-12-14 ← 그림 글자 인식: 구로문화원 구립도서관 직원 채용 공고\n  · [서울/구로구] 구로문화원(구로구립도서관): 0건 (후보 6)\n  · [서울/금천구] 금천문화재단: 0건 (후보 9)\n  · [서울/노원구] 노원문화재단: 0건 (후보 1)\n  · [서울/도봉구] 도봉문화재단: 0건 (후보 9)\n  · [서울/동대문구] 동대문구시설관리공단(구립도서관 5개관): 0건 (후보 9)\n    ▸ 첨부·그림에서 사서·도서관 자리 확인: 2026년 제15차 직원 채용 공고\n    ▸ 마감일 2026-12-24 ← 그림 글자 인식: 2026년 제15차 직원 채용 공고\n    ▸ 첨부·그림에서 사서·도서관 자리 확인: 2026년 제14차 직원 채용 공고\n    ▸ 마감일 2026-12-24 ← 그림 글자 인식: 2026년 제14차 직원 채용 공고\n  ✓ [서울/동작구] 동작문화재단: 2건\n  · [서울/마포구] 마포구립도서관 통합(구청 직영): 0건\n  · [서울/서대문구] 서대문구청(서대문구립도서관): 0건 (후보 2)\n    ▸ 첨부·그림에서 사서·도서관 자리 확인: 2026-10차 서초문화재단 직원 채용 공고\n  ✓ [서울/서초구] 서초문화재단: 1건\n  ✓ [서울/성동구] 성동문화재단: 1건\n  ✓ [서울/성북구] 성북문화재단: 13건\n  · [서울/송파구] 송파문화재단 도서관지원팀: 0건\n  · [서울/양천구] 양천문화재단: 0건 (후보 10)\n  · [서울/영등포구] 영등포문화재단: 0건 (후보 13)\n  · [서울/용산구] 용산구시설관리공단: 0건 (후보 15)\n  · [서울/용산구] 용산구청 교육지원과(작은도서관 연장사서): 0건 (후보 27)\n  · [서울/은평구] 은평구공공도서관(직영): 0건 (후보 16)\n    ▸ 마감일 2026-12-24 ← 접수 페이지: 2026년 제9차 종로문화재단 직원 공개모집 공고\n  ✓ [서울/종로구] 종로문화재단: 1건\n  · [서울/종로구] 종로구립도서관 통합(순회·기간제): 0건 (후보 3)\n    ▸ 마감일 2026-12-28 ← 첨부 hwp: 채용공고 어울림도서관 개관시간연장 지원사업 근로자 채용 공고\n    ▸ 마감일 2026-12-21 ← 첨부 hwp: 채용공고 가온도서관 개관시간연장 지원사업 근로자 채용 공고\n    ▸ 마감일 2026-12-21 ← 첨부 hwp: 채용공고 2027년 중구구립도서관 단시간근로자 근로자 채용 공고\n  ✓ [서울/중구] 중구문화재단(충무아트센터): 1건\n    ▸ 마감일 2026-12-31 ← 첨부 pdf: 양원숲속도서관‧면목정보도서관 시간제근로자 채용 공고\n    ▸ 마감일 2026-12-28 ← 첨부 hwpx: 중화어린이도서관 및 작은도서관시간제근로자 신규채용 공고\n    ▸ 마감일 2026-12-28 ← 첨부 pdf: 중화어린이도서관 및 작은도서관시간제근로자 신규채용 공고\n  ✓ [서울/중랑구] 중랑문화재단: 3건\n  · [서울/전역·통합] 서울도서관(서울시립): 0건 (후보 9)\n  ✓ [서울/전역·통합] 통합포털 도서관/사서(사람인): 2건\n  · [서울/전역·통합] 국립중앙도서관: 0건 (후보 16)\n  · [서울/전역·통합] 국립어린이청소년도서관: 0건 (후보 7)\n  · [서울/전역·통합] 국립장애인도서관: 0건 (후보 7)\n  · [서울/강남구] 강남도서관(교육청): 0건 (후보 8)\n  · [서울/강남구] 개포도서관(교육청): 0건\n  · [서울/강동구] 강동도서관(교육청): 0건 (후보 4)\n  · [서울/강동구] 고덕평생학습관(교육청): 0건 (후보 5)\n  · [서울/강서구] 강서도서관(교육청): 0건 (후보 8)\n  · [서울/구로구] 고척도서관(교육청): 0건 (후보 9)\n  · [서울/구로구] 구로도서관(교육청): 0건 (후보 6)\n  · [서울/용산구] 남산도서관(교육청): 0건 (후보 9)\n  · [서울/용산구] 용산도서관(교육청): 0건 (후보 6)\n  · [서울/노원구] 노원평생학습관(교육청): 0건 (후보 10)\n  · [서울/도봉구] 도봉도서관(교육청): 0건 (후보 9)\n  · [서울/동대문구] 동대문도서관(교육청): 0건 (후보 6)\n  · [서울/동작구] 동작도서관(교육청): 0건 (후보 8)\n  · [서울/마포구] 마포평생학습관(교육청): 0건 (후보 8)\n  · [서울/마포구] 마포평생학습관 아현분관(교육청): 0건 (후보 7)\n  · [서울/서대문구] 서대문도서관(교육청): 0건 (후보 5)\n  · [서울/송파구] 송파도서관(교육청): 0건 (후보 5)\n  · [서울/양천구] 양천도서관(교육청): 0건 (후보 7)\n  · [서울/종로구] 어린이도서관(교육청): 0건 (후보 3)\n  · [서울/종로구] 정독도서관(교육청): 0건 (후보 8)\n  · [서울/종로구] 종로도서관(교육청): 0건 (후보 6)\n  · [서울/영등포구] 영등포평생학습관(교육청): 0건 (후보 8)\n  · [경기/전역·통합] 경기도서관(경기도청 직영): 0건 (후보 2)\n  · [경기/전역·통합] 경기문화재단: 0건 (후보 16)\n  ✓ [경기/전역·통합] 경기 교육도서관(교육청): 1건\n  · [경기/수원시] 수원시 도서관사업소: 0건 (후보 5)\n  · [경기/수원시] 수원시청(사서직·임기제): 0건 (후보 21)\n  ✓ [경기/성남시] 성남시도서관사업소: 1건\n  · [경기/성남시] 성남시청(사서 공무원·기간제): 0건 (후보 1)\n  · [경기/고양시] 고양시도서관센터: 0건 (후보 2)\n  · [경기/고양시] 고양특례시청 채용공고: 0건 (후보 23)\n  ✓ [경기/용인시] 용인시도서관사업소: 1건\n  · [경기/부천시] 부천시립도서관(시 직영): 0건 (후보 13)\n  · [경기/부천시] 부천시청 채용공고: 0건 (후보 29)\n  · [경기/부천시] 한국만화영상진흥원(만화도서관): 0건 (후보 11)\n  · [경기/부천시] 부천문화재단(예술정보도서관): 0건 (후보 2)\n  · [경기/안산시] 안산시 도서관(직영): 0건\n  · [경기/안양시] 안양시립도서관(시 직영): 0건 (후보 30)\n  · [경기/남양주시] 남양주시도서관(정약용도서관): 0건 (후보 10)\n  · [경기/화성시] 화성시문화관광재단(시립도서관 위탁): 0건 (후보 16)\n  · [경기/평택시] 평택시도서관(시 직영): 0건 (후보 11)\n  · [경기/의정부시] 의정부시 도서관(시 직영): 0건 (후보 1)\n  · [경기/시흥시] 시흥시 도서관(시 직영): 0건 (후보 1)\n  ✓ [경기/광명시] 광명시립도서관(시 직영): 3건\n  · [경기/군포시] 군포시도서관(시 직영): 0건 (후보 20)\n  ✓ [경기/이천시] 이천시립도서관(시 직영): 3건\n  · [경기/양주시] 양주시립도서관(시 직영): 0건 (후보 20)\n  · [경기/오산시] 오산시중앙도서관(시 직영): 0건 (후보 3)\n  · [경기/구리시] 구리시립도서관(시 직영): 0건 (후보 3)\n  · [경기/안성시] 안성시립도서관(안성맞춤도서관 등): 0건 (후보 3)\n  ✓ [경기/포천시] 포천시립도서관(시 직영): 1건\n  · [경기/의왕시] 의왕시 도서관(시 직영): 0건 (후보 3)\n  · [경기/하남시] 하남시 도서관(하남문화재단 운영): 0건 (후보 25)\n  · [경기/동두천시] 동두천시립도서관(시 직영): 0건 (후보 24)\n  · [경기/과천시] 과천시 정보과학도서관(시 직영): 0건 (후보 8)\n  · [경기/파주시] 파주중앙도서관(시 직영): 0건 (후보 27)\n  · [경기/양평군] 양평군립도서관(군 직영): 0건 (후보 3)\n  · [경기/가평군] 가평군립도서관(군 직영): 0건 (후보 15)\n  · [경기/연천군] 연천군립도서관(군 직영): 0건 (후보 10)\n  · [경기/김포시] 김포시립도서관(장기도서관 등): 0건 (후보 4)\n  · [경기/김포시] 김포시청 채용공고: 0건 (후보 21)\n  · [경기/김포시] 김포문화재단 직원채용: 0건 (후보 15)\n  ✓ [경기/광주시] 광주시립도서관(중앙도서관 등): 1건\n  · [경기/광주시] 광주시청 채용시험정보: 0건 (후보 10)\n  · [경기/광주시] 광주시문화재단(남한산성아트홀): 0건 (후보 6)\n  · [경기/여주시] 여주시립도서관(여주도서관 등): 0건 (후보 4)\n  · [경기/여주시] 여주시청 시험정보: 0건 (후보 30)\n  · [사서교사/서울] 기간제 사서교사(서울교육일자리포털): 0건 (후보 2)\n  · [사서교사/서울] 정교사 임용(서울시교육청): 0건 (후보 10)\n  · [사서교사/경기] 기간제 사서교사(경기도교육청 구인구직): 0건 (후보 1)\n  · [사서교사/경기] 정교사 임용(경기도교육청): 0건 (후보 10)\n  · [사서교사/서울] 교육공무직 사서실무사(서울시교육청): 0건 (후보 1)\n\n=== 도서관 공유 통합 포털 수집 ===\n  ✓ [도서관·통합] 통합포털(클린아이 잡플러스): 4건\n  ✓ [도서관·통합] 통합포털(잡코리아): 11건\n  · [도서관·통합] 통합포털(잡알리오): 0건\n  ✓ [도서관·통합] 통합포털(나라일터): 2건\n\n=== 기록관리 수집 ===\n  · [기록관리] 기록관리·한국기록전문가협회: 0건\n  ✓ [기록관리] 기록관리·잡알리오: 2건\n  ✓ [기록관리] 기록관리·나라일터: 1건\n  · [기록관리] 기록관리·클린아이 잡플러스: 0건\n  ✓ [기록관리] 기록관리·사람인: 10건\n  ✓ [기록관리] 기록관리·잡코리아: 10건\n\n[마감일 미확인] 3건 / 전체 64건 · 상세 진입 상한(15) 도달 소스 1곳\n  · 성북문화재단 (후보 30건)\n\n=== 건강검진 ===  소스 115 · 성공 22 · 0건 93 · fetch실패 0 · 결과공고제외 480\n  [ZERO] sel-gangnam-gfac — cands=19 kept=0 pages=2\n  [ZERO] sel-gangnam-gnlib-hub — cands=10 kept=0 pages=1\n  [ZERO] sel-gangdong-gdfac — cands=1 kept=0 pages=1\n  [ZERO] sel-gangbuk-gbcmc — cands=20 kept=0 pages=2\n  [ZERO] sel-gangseo-lib — cands=0 kept=0 pages=2\n  [ZERO] sel-gwanak-gfac — cands=20 kept=0 pages=2\n  [ZERO] sel-gwangjin-fmc — cands=1 kept=0 pages=1\n  [ZERO] sel-guro-cc — cands=6 kept=0 pages=1\n  [ZERO] sel-geumcheon-gcfac — cands=9 kept=0 pages=1\n  [ZERO] sel-nowon-arts — cands=1 kept=0 pages=1\n  [ZERO] sel-dobong-dbfac — cands=9 kept=0 pages=1\n  [ZERO] sel-ddm-dfmc — cands=9 kept=0 pages=2\n  [ZERO] sel-mapo-lib — cands=0 kept=0 pages=1\n  [ZERO] sel-sdm-gu — cands=2 kept=0 pages=3\n  [DETAIL_CAP] sel-seongbuk-sbc — 상세 진입 15건 상한 도달 — 나머지는 마감일 미확인\n  [ZERO] sel-songpa-fac — cands=0 kept=0 pages=1\n  [ZERO] sel-yangcheon-yfac — cands=10 kept=0 pages=1\n  [ZERO] sel-ydp-ydpcf — cands=13 kept=0 pages=1\n  [ZERO] sel-yongsan-fmc — cands=15 kept=0 pages=2\n  [ZERO] sel-yongsan-gu — cands=27 kept=0 pages=3\n  [ZERO] sel-eunpyeong-eplib — cands=16 kept=0 pages=2\n  [ZERO] sel-jongno-lib — cands=3 kept=0 pages=2\n  [ZERO] sel-seoullib — cands=9 kept=0 pages=1\n  [ZERO] sel-nl — cands=16 kept=0 pages=2\n  [ZERO] sel-nlcy — cands=7 kept=0 pages=1\n  [ZERO] sel-nld — cands=7 kept=0 pages=1\n  [ZERO] sel-edu-gnlib — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-gplib — cands=0 kept=0 pages=2\n  [ZERO] sel-edu-gdlib — cands=4 kept=0 pages=1\n  [ZERO] sel-edu-gdllc — cands=5 kept=0 pages=1\n  [ZERO] sel-edu-gslib — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-gclib — cands=9 kept=0 pages=1\n  [ZERO] sel-edu-grlib — cands=6 kept=0 pages=1\n  [ZERO] sel-edu-nslib — cands=9 kept=0 pages=1\n  [ZERO] sel-edu-yslib — cands=6 kept=0 pages=1\n  [ZERO] sel-edu-nwllc — cands=10 kept=0 pages=1\n  [ZERO] sel-edu-dblib — cands=9 kept=0 pages=1\n  [ZERO] sel-edu-ddmlib — cands=6 kept=0 pages=1\n  [ZERO] sel-edu-djlib — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-mpllc — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-ahyon — cands=7 kept=0 pages=1\n  [ZERO] sel-edu-sdmlib — cands=5 kept=0 pages=1\n  [ZERO] sel-edu-splib — cands=5 kept=0 pages=1\n  [ZERO] sel-edu-yclib — cands=7 kept=0 pages=1\n  [ZERO] sel-edu-childlib — cands=3 kept=0 pages=1\n  [ZERO] sel-edu-jdlib — cands=8 kept=0 pages=1\n  [ZERO] sel-edu-jnlib — cands=6 kept=0 pages=1\n  [ZERO] sel-edu-ydpllc — cands=8 kept=0 pages=1\n  [ZERO] ggi-ggl — cands=2 kept=0 pages=1\n  [ZERO] ggi-ggcf — cands=16 kept=0 pages=1\n  [ZERO] ggi-suwon-lib — cands=5 kept=0 pages=1\n  [ZERO] ggi-suwon-city — cands=21 kept=0 pages=2\n  [ZERO] ggi-seongnam-city — cands=1 kept=0 pages=3\n  [ZERO] ggi-goyang-lib — cands=2 kept=0 pages=1\n  [ZERO] ggi-goyang-city — cands=23 kept=0 pages=3\n  [ZERO] ggi-bucheon-lib — cands=13 kept=0 pages=3\n  [ZERO] ggi-bucheon-city — cands=29 kept=0 pages=3\n  [ZERO] ggi-bucheon-komacon — cands=11 kept=0 pages=1\n  [ZERO] ggi-bucheon-bcf — cands=2 kept=0 pages=2\n  [ZERO] ggi-ansan-lib — cands=0 kept=0 pages=2\n  [ZERO] ggi-anyang-lib — cands=30 kept=0 pages=3\n  [ZERO] ggi-namyangju-lib — cands=10 kept=0 pages=1\n  [ZERO] ggi-hwaseong-hcf — cands=16 kept=0 pages=1\n  [ZERO] ggi-pyeongtaek-lib — cands=11 kept=0 pages=1\n  [ZERO] ggi-uijeongbu-lib — cands=1 kept=0 pages=1\n  [ZERO] ggi-siheung-lib — cands=1 kept=0 pages=3\n  [ZERO] ggi-gunpo-lib — cands=20 kept=0 pages=1\n  [ZERO] ggi-yangju-lib — cands=20 kept=0 pages=2\n  [ZERO] ggi-osan-lib — cands=3 kept=0 pages=3\n  [ZERO] ggi-guri-lib — cands=3 kept=0 pages=1\n  [ZERO] ggi-anseong-lib — cands=3 kept=0 pages=3\n  [ZERO] ggi-uiwang-lib — cands=3 kept=0 pages=1\n  [ZERO] ggi-hanam-lib — cands=25 kept=0 pages=3\n  [ZERO] ggi-ddc-lib — cands=24 kept=0 pages=3\n  [ZERO] ggi-gcheon-lib — cands=8 kept=0 pages=1\n  [ZERO] ggi-paju-lib — cands=27 kept=0 pages=3\n  [ZERO] ggi-yp-lib — cands=3 kept=0 pages=3\n  [ZERO] ggi-gp-lib — cands=15 kept=0 pages=2\n  [ZERO] ggi-ycheon-lib — cands=10 kept=0 pages=2\n  [ZERO] ggi-gimpo-lib — cands=4 kept=0 pages=3\n  [ZERO] ggi-gimpo-city — cands=21 kept=0 pages=3\n  [ZERO] ggi-gimpo-gcf — cands=15 kept=0 pages=3\n  [ZERO] ggi-gjcity-city — cands=10 kept=0 pages=2\n  [ZERO] ggi-gjcity-nsart — cands=6 kept=0 pages=1\n  [ZERO] ggi-yeoju-lib — cands=4 kept=0 pages=3\n  [ZERO] ggi-yeoju-city — cands=30 kept=0 pages=2\n  [ZERO] tea-seoul-gijegye — cands=2 kept=0 pages=3\n  [ZERO] tea-seoul-imyong — cands=10 kept=0 pages=2\n  [ZERO] tea-ggi-gijegye — cands=1 kept=0 pages=2\n  [ZERO] tea-ggi-imyong — cands=10 kept=0 pages=1\n  [ZERO] tea-seoul-gongmujik — cands=1 kept=0 pages=2\n  [ZERO] portal-alio — kept=0\n  [ZERO] records-karma — kept=0\n  [ZERO] records-cleaneye — kept=0\n",
     "seen": {
       "L:5deae1be9f": "2026-12-19",
       "LT:7e5b784ab9": "2026-12-19",
@@ -298,26 +298,30 @@
       "LT0:cb4a2d002f": "2026-12-22",
       "L:ce5833809c": "2026-12-22",
       "LT:d48fdaa640": "2026-12-22",
-      "LT0:14947476b2": "2026-12-22"
+      "LT0:14947476b2": "2026-12-22",
+      "L:a26e2a3fc2": "2026-12-23",
+      "LT:94f4e22afa": "2026-12-23",
+      "LT0:f5768c2ea2": "2026-12-23",
+      "L:7ad7216b50": "2026-12-23",
+      "LT:9e8f202c65": "2026-12-23"
     }
   },
   "jobs": [
     {
-      "id": "sel-portal-saramin::8a448879d0",
+      "id": "sel-portal-saramin::a26e2a3fc2",
       "sid": "sel-portal-saramin",
       "region": "서울",
-      "district": "강서구",
+      "district": "은평구",
       "source": "통합포털 도서관/사서(사람인)",
-      "title": "해외 도서관 관리팀 사원 모집",
+      "title": "호반베르디움 스테이1도서관 사서 채용 공고",
       "jobType": "계약",
       "posted": null,
-      "deadline": "2027-01-08",
-      "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55520440",
-      "firstSeen": "2026-12-11",
+      "deadline": "2027-01-21",
+      "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55908134",
+      "firstSeen": "2026-12-23",
       "status": "open",
-      "scrapedAt": "2026-12-21T05:12:05+09:00",
-      "isNew": false,
-      "carried": 2
+      "scrapedAt": "2026-12-23T05:11:45+09:00",
+      "isNew": true
     },
     {
       "id": "sel-seongdong-sdfac::7502194ff0",
@@ -332,7 +336,7 @@
       "url": "https://www.sdfac.or.kr/kor/recruit/app/empmn_view.do?pblanc_no=2026-61&realm_no=1",
       "firstSeen": "2026-12-20",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:04:44+09:00",
+      "scrapedAt": "2026-12-23T05:06:51+09:00",
       "aliases": [
         {
           "source": "통합포털(클린아이 잡플러스)",
@@ -340,23 +344,6 @@
         }
       ],
       "isNew": false
-    },
-    {
-      "id": "sel-portal-saramin::771a36958d",
-      "sid": "sel-portal-saramin",
-      "region": "경기",
-      "district": "과천시",
-      "source": "통합포털 도서관/사서(사람인)",
-      "title": "[과천/인기교육기업] 자료실 업무지원 모집",
-      "jobType": "계약",
-      "posted": null,
-      "deadline": "2026-12-31",
-      "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55844247",
-      "firstSeen": "2026-12-16",
-      "status": "open",
-      "scrapedAt": "2026-12-21T05:12:03+09:00",
-      "isNew": false,
-      "carried": 2
     },
     {
       "id": "sel-portal-saramin::b54d2d6c7e",
@@ -371,7 +358,7 @@
       "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55893614",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:10:17+09:00",
+      "scrapedAt": "2026-12-23T05:11:45+09:00",
       "isNew": false
     },
     {
@@ -387,8 +374,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35832&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:21+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:29+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::c1d3aac791",
@@ -403,8 +390,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35831&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:27+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:31+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::ce5f26062e",
@@ -419,8 +406,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35830&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:29+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:33+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::f4d18539f2",
@@ -435,8 +422,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35829&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:31+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:36+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::e3e90b3ddf",
@@ -451,8 +438,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35828&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:45+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:38+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::1d2f26721a",
@@ -467,8 +454,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35827&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:48+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:40+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::0b13f503e4",
@@ -483,8 +470,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35826&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:50+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:43+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::fd3b74ef52",
@@ -499,8 +486,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35825&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:53+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:45+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::6f457ffe1d",
@@ -515,8 +502,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35824&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:55+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:47+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::36b924af4d",
@@ -531,8 +518,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35823&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9&pageIndex=2",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:05:58+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:49+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::d8096fcedb",
@@ -547,8 +534,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35821&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9&pageIndex=2",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:06:04+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:52+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::196581b99d",
@@ -563,8 +550,8 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35820&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9&pageIndex=2",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:06:06+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:07:54+09:00",
+      "isNew": false
     },
     {
       "id": "sel-seongbuk-sbc::087bfb0285",
@@ -579,23 +566,7 @@
       "url": "https://www.sbculture.or.kr/culture/bbs/BMSR00034/view.do?boardId=35818&menuNo=500348&searchCnd=1&searchWrd=%EC%B1%84%EC%9A%A9&pageIndex=2",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:06:12+09:00",
-      "isNew": true
-    },
-    {
-      "id": "sel-portal-saramin::5784556df5",
-      "sid": "sel-portal-saramin",
-      "region": "서울",
-      "district": "마포구",
-      "source": "통합포털 도서관/사서(사람인)",
-      "title": "2027년도 마포구립작은도서관 순회사서 인력 채용",
-      "jobType": "계약",
-      "posted": null,
-      "deadline": "2026-12-22",
-      "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55857108",
-      "firstSeen": "2026-12-17",
-      "status": "open",
-      "scrapedAt": "2026-12-22T18:10:20+09:00",
+      "scrapedAt": "2026-12-23T05:07:59+09:00",
       "isNew": false
     },
     {
@@ -611,8 +582,8 @@
       "url": "https://www.snlib.go.kr/intro/menu/10048/bbs/20001/bbsPostDetail.do?postIdx=211870&manageCd=ALL",
       "firstSeen": "2026-12-22",
       "status": "upcoming",
-      "scrapedAt": "2026-12-22T18:19:25+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:19:17+09:00",
+      "isNew": false
     },
     {
       "id": "sel-jungnang-jnfac::943d67cb0d",
@@ -627,7 +598,7 @@
       "url": "https://www.jnfac.or.kr/board/7/18025",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "aliases": [
         {
           "source": "통합포털(클린아이 잡플러스)",
@@ -635,6 +606,22 @@
         }
       ],
       "isNew": false
+    },
+    {
+      "id": "portal-jobkorea::7ad7216b50",
+      "sid": "portal-jobkorea",
+      "region": "서울",
+      "district": "은평구",
+      "source": "통합포털(잡코리아)",
+      "title": "[㈜누아조형] 호반베르디움 스테이1도서관 사서 채용 공고",
+      "jobType": "계약",
+      "posted": "2026-12-22",
+      "deadline": "2027-01-22",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50584873",
+      "firstSeen": "2026-12-23",
+      "status": "open",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
+      "isNew": true
     },
     {
       "id": "portal-gojobs::ce5833809c",
@@ -649,8 +636,8 @@
       "url": "https://www.gojobs.go.kr/apmView.do?menuNo=401&empmnsn=402710&searchJobsecode=020&selMenuNo=400",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
-      "isNew": true
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
+      "isNew": false
     },
     {
       "id": "sel-jungnang-jnfac::9d85b2727b",
@@ -665,7 +652,7 @@
       "url": "https://www.jnfac.or.kr/board/7/17918",
       "firstSeen": "2026-12-20",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "aliases": [
         {
           "source": "통합포털(클린아이 잡플러스)",
@@ -691,29 +678,13 @@
       "url": "https://www.caci.or.kr/community/notice/145113?q=M2FiYzY0MGNjOWQxNGM4NDlkY2MyNDZmZDFhM2UxOWE=",
       "firstSeen": "2026-12-19",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:09:14+09:00",
+      "scrapedAt": "2026-12-23T05:10:47+09:00",
       "aliases": [
         {
           "source": "통합포털(클린아이 잡플러스)",
           "url": "https://job.cleaneye.go.kr/user/ypCareersData.do?empyear=2026&ypEntId=B000566&entSeq=000019"
         }
       ],
-      "isNew": false
-    },
-    {
-      "id": "sel-edu-dblib::ad6a167fb7",
-      "sid": "sel-edu-dblib",
-      "region": "서울",
-      "district": "도봉구",
-      "source": "도봉도서관(교육청)",
-      "title": "2027년 도봉도서관 주중 단시간 근로자(사서보조)채용 공고",
-      "jobType": "알바",
-      "posted": "2026-12-18",
-      "deadline": "2026-12-22",
-      "url": "https://dblib.sen.go.kr/dblib/board/view.do?menu_idx=25&board_idx=1763011&manage_idx=530",
-      "firstSeen": "2026-12-19",
-      "status": "open",
-      "scrapedAt": "2026-12-22T18:14:58+09:00",
       "isNew": false
     },
     {
@@ -729,7 +700,7 @@
       "url": "https://lib.goe.go.kr/pc/board/view.do?menu_idx=40&manage_idx=37&board_idx=205533&viewPage=1&category1=",
       "firstSeen": "2026-12-19",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:18:35+09:00",
+      "scrapedAt": "2026-12-23T05:18:31+09:00",
       "isNew": false
     },
     {
@@ -745,7 +716,7 @@
       "url": "https://gmlib.gm.go.kr/front/index.php?g_page=open&m_page=open01&page=1&bb_code=10fx0g807d0d1f3&view=read&field=sub|con&wd=85&bvLib=85",
       "firstSeen": "2026-12-19",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:24:34+09:00",
+      "scrapedAt": "2026-12-23T05:23:55+09:00",
       "isNew": false
     },
     {
@@ -761,7 +732,7 @@
       "url": "https://www.pocheon.go.kr/www/selectEminwonView.do?pageUnit=10&searchCnd=all&pageIndex=1&key=3717&notAncmtMgtNo=69330&notAncmtSeCode=05",
       "firstSeen": "2026-12-20",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:28:55+09:00",
+      "scrapedAt": "2026-12-23T05:28:10+09:00",
       "isNew": false
     },
     {
@@ -777,7 +748,7 @@
       "url": "https://gmlib.gm.go.kr/front/index.php?g_page=open&m_page=open01&page=1&bb_code=10fy0ao075766dc&view=read&field=sub|con&wd=85&bvLib=85",
       "firstSeen": "2026-12-18",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:24:37+09:00",
+      "scrapedAt": "2026-12-23T05:23:57+09:00",
       "isNew": false
     },
     {
@@ -793,7 +764,7 @@
       "url": "https://gmlib.gm.go.kr/front/index.php?g_page=open&m_page=open01&page=1&bb_code=10fy0dg07458e5d&view=read&field=sub|con&wd=85&bvLib=85",
       "firstSeen": "2026-12-18",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:24:39+09:00",
+      "scrapedAt": "2026-12-23T05:24:00+09:00",
       "isNew": false
     },
     {
@@ -809,7 +780,7 @@
       "url": "https://www.icheon.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=72553&mid=0403010000",
       "firstSeen": "2026-12-17",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:26:59+09:00",
+      "scrapedAt": "2026-12-23T05:26:16+09:00",
       "isNew": false
     },
     {
@@ -825,7 +796,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50559203",
       "firstSeen": "2026-12-18",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -841,7 +812,7 @@
       "url": "https://lib.yongin.go.kr/intro/menu/10095/bbs/21108/bbsPostDetail.do?postIdx=403280&manageCd=ALL",
       "firstSeen": "2026-12-17",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:20:33+09:00",
+      "scrapedAt": "2026-12-23T05:20:21+09:00",
       "isNew": false
     },
     {
@@ -857,7 +828,7 @@
       "url": "https://www.icheon.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=72531&mid=0403010000",
       "firstSeen": "2026-12-17",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:27:02+09:00",
+      "scrapedAt": "2026-12-23T05:26:19+09:00",
       "isNew": false
     },
     {
@@ -873,7 +844,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50552888",
       "firstSeen": "2026-12-17",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -889,7 +860,7 @@
       "url": "https://www.icheon.go.kr/portal/saeol/gosi/view.do?notAncmtMgtNo=72516&mid=0403010000",
       "firstSeen": "2026-12-16",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:27:05+09:00",
+      "scrapedAt": "2026-12-23T05:26:21+09:00",
       "isNew": false
     },
     {
@@ -905,7 +876,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50546447",
       "firstSeen": "2026-12-16",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -921,7 +892,7 @@
       "url": "https://www.idfac.or.kr/bbs/board.php?bo_table=job&wr_id=665",
       "firstSeen": "2026-12-21",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:02:05+09:00",
+      "scrapedAt": "2026-12-23T05:04:28+09:00",
       "isNew": false
     },
     {
@@ -937,7 +908,7 @@
       "url": "https://www.idfac.or.kr/bbs/board.php?bo_table=job&wr_id=664",
       "firstSeen": "2026-12-21",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:02:17+09:00",
+      "scrapedAt": "2026-12-23T05:04:39+09:00",
       "isNew": false
     },
     {
@@ -953,7 +924,7 @@
       "url": "https://www.jfac.or.kr/site/main/archive/post/2026년-제9차-종로문화재단-직원-공개모집-공고",
       "firstSeen": "2026-12-20",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:08:36+09:00",
+      "scrapedAt": "2026-12-23T05:10:11+09:00",
       "isNew": false
     },
     {
@@ -969,7 +940,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50537352",
       "firstSeen": "2026-12-22",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -985,7 +956,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50536829",
       "firstSeen": "2026-12-15",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -1001,7 +972,7 @@
       "url": "https://www.gojobs.go.kr/apmView.do?menuNo=401&empmnsn=402033&searchJobsecode=020&selMenuNo=400",
       "firstSeen": "2026-12-15",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -1017,23 +988,7 @@
       "url": "https://lib.gjcity.go.kr/lay1/bbs/S1T82C3521/H/1/view.do?article_seq=66198&child=&cpage=2&rows=10&condition=&keyword=",
       "firstSeen": "2026-12-13",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:33:08+09:00",
-      "isNew": false
-    },
-    {
-      "id": "portal-cleaneye::8a2bcb5150",
-      "sid": "portal-cleaneye",
-      "region": "경기",
-      "district": "화성시",
-      "source": "통합포털(클린아이 잡플러스)",
-      "title": "(재)화성시문화관광재단 노을빛도서관 2027년 제1회 기간제근로자 채용공고",
-      "jobType": "계약",
-      "posted": "2026-12-11",
-      "deadline": "2026-12-22",
-      "url": "https://job.cleaneye.go.kr/user/ypCareersData.do?empyear=2027&ypEntId=B000454&entSeq=000003",
-      "firstSeen": "2026-12-19",
-      "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:32:22+09:00",
       "isNew": false
     },
     {
@@ -1049,25 +1004,8 @@
       "url": "https://www.seochocf.or.kr/site/main/archive/post/2026-10차-서초문화재단-직원-채용-공고?cp=1&sortDirection=DESC&catId=7&metaCode1=RECRUIT",
       "firstSeen": "2026-12-20",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:04:21+09:00",
+      "scrapedAt": "2026-12-23T05:06:27+09:00",
       "isNew": false
-    },
-    {
-      "id": "portal-jobkorea::a2872dd404",
-      "sid": "portal-jobkorea",
-      "region": "서울",
-      "district": "강동구",
-      "source": "통합포털(잡코리아)",
-      "title": "2026년 제8차 서울청년센터 강동 신규직원 채용(청년지원매니저)",
-      "jobType": "계약",
-      "posted": "2026-12-07",
-      "deadline": "2026-12-22",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50493668",
-      "firstSeen": "2026-12-21",
-      "status": "open",
-      "scrapedAt": "2026-12-22T05:40:15+09:00",
-      "isNew": false,
-      "carried": 1
     },
     {
       "id": "portal-jobkorea::951756c87f",
@@ -1082,7 +1020,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50477894",
       "firstSeen": "2026-12-05",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -1098,7 +1036,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50460454",
       "firstSeen": "2026-12-21",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -1114,7 +1052,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50436593",
       "firstSeen": "2026-12-01",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -1130,7 +1068,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50425473",
       "firstSeen": "2026-11-28",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -1146,7 +1084,7 @@
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50314375",
       "firstSeen": "2026-11-28",
       "status": "open",
-      "scrapedAt": "2026-12-22T18:36:29+09:00",
+      "scrapedAt": "2026-12-23T05:35:38+09:00",
       "isNew": false
     },
     {
@@ -1164,7 +1102,7 @@
       "status": "open",
       "id": "records-alio::c586ae13fd",
       "firstSeen": "2026-12-22",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1182,7 +1120,7 @@
       "status": "open",
       "id": "records-alio::5ab2299cf6",
       "firstSeen": "2026-12-09",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1200,7 +1138,7 @@
       "status": "open",
       "id": "records-gojobs::83c84357a3",
       "firstSeen": "2026-12-22",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1218,7 +1156,7 @@
       "status": "open",
       "id": "records-saramin::14b1f7a618",
       "firstSeen": "2026-12-17",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1236,7 +1174,7 @@
       "status": "open",
       "id": "records-saramin::0db4dc7287",
       "firstSeen": "2026-12-19",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "aliases": [
         {
           "source": "잡코리아",
@@ -1260,7 +1198,7 @@
       "status": "open",
       "id": "records-saramin::b31f9dea83",
       "firstSeen": "2026-12-22",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1278,7 +1216,7 @@
       "status": "open",
       "id": "records-saramin::09b4237126",
       "firstSeen": "2026-12-19",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "aliases": [
         {
           "source": "잡코리아",
@@ -1302,7 +1240,7 @@
       "status": "open",
       "id": "records-saramin::6434b956c3",
       "firstSeen": "2026-12-19",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "aliases": [
         {
           "source": "잡코리아",
@@ -1326,7 +1264,7 @@
       "status": "open",
       "id": "records-saramin::4ec868d00a",
       "firstSeen": "2026-12-22",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1344,7 +1282,7 @@
       "status": "open",
       "id": "records-saramin::4635fde749",
       "firstSeen": "2026-12-19",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "aliases": [
         {
           "source": "잡코리아",
@@ -1368,7 +1306,7 @@
       "status": "open",
       "id": "records-saramin::bf3ed1faf6",
       "firstSeen": "2026-12-17",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1386,7 +1324,7 @@
       "status": "open",
       "id": "records-saramin::3eac6307df",
       "firstSeen": "2026-12-19",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "aliases": [
         {
           "source": "잡코리아",
@@ -1410,7 +1348,7 @@
       "status": "open",
       "id": "records-saramin::7094a14696",
       "firstSeen": "2026-12-20",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "aliases": [
         {
           "source": "잡코리아",
@@ -1434,7 +1372,7 @@
       "status": "open",
       "id": "records-jobkorea::91ff927865",
       "firstSeen": "2026-12-04",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1452,7 +1390,7 @@
       "status": "open",
       "id": "records-jobkorea::3d5680fa7f",
       "firstSeen": "2026-12-10",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1470,7 +1408,7 @@
       "status": "open",
       "id": "records-jobkorea::e1f5cf9158",
       "firstSeen": "2026-11-28",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     },
     {
@@ -1488,7 +1426,7 @@
       "status": "open",
       "id": "records-jobkorea::2f6135cc49",
       "firstSeen": "2026-12-17",
-      "scrapedAt": "2026-12-22T18:37:32+09:00",
+      "scrapedAt": "2026-12-23T05:36:43+09:00",
       "isNew": false
     }
   ]
