@@ -78,6 +78,14 @@ check("결과글 '면접대상자 및 면접시험 공고'(띄어쓰기 달라�
       C.is_result_post("2027년 중앙도서관 주말 기간제근로자 면접대상자 및 면접시험 공고", cfg), True)
 check("결과글 '응시현황 공개'", C.is_result_post("사서교사 임용시험 응시현황 공개", cfg), True)
 check("채용 공고는 결과글 아님", C.is_result_post("2027년 구립도서관 사서 채용 공고", cfg), False)
+check("결과글 '응시원서 접수현황'(시험 행정, 2026-12-23)",
+      C.is_result_post("[5일차] 2027학년도 공립 중등학교교사, 사서교사 임용후보자 선정경쟁시험 응시원서 접수현황", cfg), True)
+check("결과글 '접수 현황 안내'(띄어쓰기)", C.is_result_post("사서교사 임용시험 접수 현황 안내(최종)", cfg), True)
+check("결과글 '임용예정자 공고'(서초문화재단, 2026-12-23)", C.is_result_post("2026-09차 서초문화재단 직원 채용 임용예정자 공고", cfg), True)
+check("결과글 '차순위자 임용'", C.is_result_post("2026년 제4회 (재)화성시문화관광재단 직원 채용 차순위자 임용", cfg), True)
+check("결과글 '임용일 변경 공고'", C.is_result_post("2026년 제6회 (재)화성시문화관광재단 직원 채용 임용일 변경 공고", cfg), True)
+check("결과글 '예비합격 공고'", C.is_result_post("(재)금천문화재단 2026년 제4차 채용 예비합격 공고", cfg), True)
+check("'임용예정일'만 있는 채용 공고는 결과글 아님", C.is_result_post("2027년 구립도서관 사서 채용 공고(임용예정일 2027. 1. 1.)", cfg), False)
 
 # ── 사람인 마감 표기 ───────────────────────────────────────────
 t = date(Y, 12, 20)
@@ -220,6 +228,14 @@ LU = "https://www.bucheon.go.kr/site/program/board/basicboard/list?boardtypeid=2
 check("목록 자신 링크('#none')는 공고 아님", P.is_self_link(LU + "#none", {LU}), True)
 check("SPA 상세 경로('#/bbs/…')는 공고", P.is_self_link("https://lib.example.kr/main.do#/bbs/view/12", {"https://lib.example.kr/main.do"}), False)
 check("다른 주소는 공고", P.is_self_link("https://www.bucheon.go.kr/site/program/board/basicboard/view?boardtypeid=26756&idx=9", {LU}), False)
+
+# ── 직무기술서 단서 제외(crawler/attach.py other_job_description, 2026-12-23) ──
+check("사서 무관 직무기술서는 단서 제외", A.other_job_description("직무기술서(수영지도).pdf"), True)
+check("직무설명자료도 같음", A.other_job_description("붙임3. 직무설명자료[시설관리].hwp"), True)
+check("사서 직무기술서는 셈", A.other_job_description("직무기술서(사서).pdf"), False)
+check("도서관 운영 직무기술서는 셈", A.other_job_description("직무기술서(도서관 운영 보조).hwp"), False)
+check("직무 이름 없는 직무기술서는 셈", A.other_job_description("직무기술서.pdf"), False)
+check("공고문은 셈", A.other_job_description("채용 공고문(9).pdf"), False)
 
 # ── 연속 실패 횟수(crawler/main.py fail_streaks, 2026-12-23) ──────────
 from crawler import main as M  # noqa: E402

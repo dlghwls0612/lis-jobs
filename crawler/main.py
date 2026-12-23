@@ -455,12 +455,16 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT, explain=None):
                 if not is_saramin:
                     # 문화재단·공단의 '직원 채용 공고'는 제목에 직무가 없다(서초문화재단 개관시간연장사서 9명을
                     # 24일 내내 놓침, 2026-12-20) → 이런 제목만 상세를 열어 본문의 사서·도서관 자리를 확인.
-                    if not (details and not api and body_used < BODY_CAP
+                    # 어제 목록에 있던 글(이미 사서 자리를 확인한 공고)은 상한과 관계없이 다시 본다 — 새 글이 쌓여
+                    # 상한에 밀리면 마감 전인데도 사이트에서 조용히 빠지기 때문(2026-12-23).
+                    listed = parsers.canon_url(c["url"]) in prev_urls
+                    if not (details and not api and (body_used < BODY_CAP or listed)
                             and parsers.GENERIC_JOB_TITLE_RE.search(title)):
                         _why(c, "본문 확인 상한" if (details and not api and parsers.GENERIC_JOB_TITLE_RE.search(title))
                              else "도서관 무관")
                         continue
-                    body_used += 1
+                    if not listed:
+                        body_used += 1
                     try:
                         time.sleep(delay)
                         dhtml = fetchmod.fetch(c["url"], s["engine"], settings)
@@ -472,7 +476,8 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT, explain=None):
                         # (서초문화재단 '직원 채용 공고' — 공고문이 그림 7장이라 24일 내내 못 잡고 '직접 수집 누락' 경고만, 2026-12-20).
                         # 안전만료가 지난 옛 글은 어차피 빠지므로 읽지 않는다.
                         lib_hit = False
-                        if not classify.is_safety_expired(c["posted"] or _first_seen(parsers.canon_url(c["url"])), settings):
+                        old = classify.is_safety_expired(c["posted"] or _first_seen(parsers.canon_url(c["url"])), settings)
+                        if not old:
                             try:
                                 lib_hit, pre_dl, pre_start = attach.library_job_in_files(
                                     dhtml, c["url"], settings, c["posted"])
@@ -480,7 +485,8 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT, explain=None):
                                 lib_hit = False
                         if not lib_hit:
                             dhtml = None
-                            _why(c, "본문에 사서 자리 없음", opened=True)
+                            # 옛 글은 본문만 보고 첨부·그림은 안 읽었다는 것을 이유에 남긴다(점검 때 오해 방지, 2026-12-23)
+                            _why(c, "본문에 사서 자리 없음(옛 글)" if old else "본문에 사서 자리 없음", opened=True)
                             continue
                         print(f"    ▸ 첨부·그림에서 사서·도서관 자리 확인: {title[:40]}")
                 elif not any(k in title for k in parsers.SARAMIN_LIB_TITLE_WORDS):

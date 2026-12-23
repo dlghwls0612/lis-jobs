@@ -10,6 +10,7 @@ tools/parser_cases.py 가 오류 유형마다 짧은 예시로 판독기를 점�
         결과는 jobs.partial.json 에만 쓴다(사이트용 docs/data/jobs.json 은 건드리지 않음).
   py tools/regress.py              (= check) 저장 자료로 다시 돌려 승인값과 비교. 차이가 있으면 종료 코드 1.
   py tools/regress.py accept       지금 코드의 결과를 새 승인값으로 — 차이를 원문과 대조해 새 값이 맞다고 확인한 뒤에만.
+  py tools/regress.py fill         고친 코드가 새로 여는 화면·첨부(저장 자료에 없는 것)만 지금 받아 보탠다.
 
 저장 자료(화면·첨부·직전 목록·승인값)는 저장소 밖 '../_근거/회귀시험/'(공개 저장소에 올리지 않음).
 다시 돌릴 때는 '오늘'을 저장한 시각으로 고정하고, 포털·기록관리 단계는 건너뛴다(직접 수집 소스만 비교).
@@ -163,15 +164,23 @@ def replay(root):
         def today(cls):
             return frozen.date()
 
+    misses = []
+
     def fake_fetch(url, engine, settings, timeout=None):
         p = root / "pages" / (_key(url, engine) + ".html.gz")
         if not p.exists():
+            misses.append((url, engine))   # 저장할 때는 안 연 화면 — 코드가 바뀌어 새로 여는 화면(다시 돌릴 땐 '본문 열기 실패')
             raise RuntimeError("회귀시험 자료에 없는 화면")
         return gzip.decompress(p.read_bytes()).decode("utf-8")
 
+    file_misses = []
+
     def fake_dl(cl, url, referer):
         p = root / "files" / (_key(url) + ".bin")
-        return p.read_bytes() if p.exists() else None
+        if not p.exists():
+            file_misses.append((url, referer))
+            return None
+        return p.read_bytes()
 
     saved = [(M, "_now"), (M, "time"), (M, "OUT"), (P, "datetime"), (C, "datetime"), (A, "date"),
              (F, "fetch"), (A, "_download"), (R, "fetch_shared"), (R, "collect_library_portals"), (R, "collect")]
@@ -196,7 +205,7 @@ def replay(root):
     finally:
         for mod, name, val in orig:
             setattr(mod, name, val)
-    return {"rows": rows, "jobs": jobs, "log": buf.getvalue()}
+    return {"rows": rows, "jobs": jobs, "log": buf.getvalue(), "misses": misses, "file_misses": file_misses}
 
 
 # ── 비교 ──────────────────────────────────────────────────────────
@@ -258,12 +267,19 @@ def check(root):
     exp = json.loads((root / "expected.json").read_text(encoding="utf-8"))
     meta = json.loads((root / "meta.json").read_text(encoding="utf-8"))
     t0 = time.monotonic()
-    cur = _summary(replay(root))
+    res = replay(root)
+    cur = _summary(res)
     diffs = compare(exp, cur)
     n = sum(len(v) for v in cur["candidates"].values())
     print(f"회귀 시험 — 자료 {meta['captured_at'][:16]} · 승인 {exp.get('accepted_at', '?')[:16]} "
           f"({exp.get('code', '?')}) · 소스 {len(cur['candidates'])}곳 · 후보 {n}건 · 목록 {len(cur['jobs'])}건 "
           f"· {time.monotonic() - t0:.0f}초")
+    if res["misses"]:
+        print(f"※ 저장 자료에 없는 화면 {len(res['misses'])}개를 열려고 함 — 코드가 바뀌어 새로 여는 화면이라 다시 돌릴 땐 "
+              f"'본문 열기 실패'로 나온다(실제 수집에서는 정상 판정). 많아지면 capture --replace 로 자료를 새로:")
+        for u, _e in res["misses"][:10]:
+            print("    " + u[:150])
+        print("  → 그 화면만 지금 받아 자료에 보태려면: py tools/regress.py fill")
     if not diffs:
         print("차이 없음")
         return 0
@@ -273,14 +289,66 @@ def check(root):
     return 1
 
 
+def fill(root, rounds=3):
+    """지금 코드가 열려고 하는데 저장 자료에 없는 화면·첨부만 지금 받아 보탠다(있는 것은 덮어쓰지 않음).
+    판정 규칙을 고쳐 예전엔 안 열던 글을 열게 됐을 때, 자료 전체를 다시 저장(capture, 30-40분)하지 않고 메우는 용도."""
+    root = Path(root)
+    _low_priority()
+    from crawler import main as M, fetch as F, attach as A
+    import httpx
+    settings = M.load()["settings"]
+    index = json.loads((root / "index.json").read_text(encoding="utf-8"))
+    for n in range(rounds):
+        res = replay(root)
+        todo_p = [m for m in dict.fromkeys(res["misses"])]
+        todo_f = [m for m in dict.fromkeys(res["file_misses"])]
+        if not todo_p and not todo_f:
+            print("메울 화면·첨부 없음" if n == 0 else "다 메움")
+            break
+        print(f"{n + 1}회차: 화면 {len(todo_p)}개 · 첨부 {len(todo_f)}개 받기")
+        for url, engine in todo_p:
+            try:
+                html = F.fetch(url, engine, settings)
+            except Exception as e:
+                print(f"  ✗ 화면 못 받음({type(e).__name__}): {url[:120]}")
+                html = ""          # 빈 화면으로 저장 — 다음 회차에 또 받으려 하지 않게(실제 수집에서도 실패할 화면)
+            k = _key(url, engine)
+            (root / "pages" / (k + ".html.gz")).write_bytes(gzip.compress((html or "").encode("utf-8")))
+            index["pages"][k] = [url, engine]
+            time.sleep(1)
+        with httpx.Client(headers={"User-Agent": A.UA}, timeout=30, follow_redirects=True,
+                          verify=getattr(F, "_SSL", False)) as cl:
+            for url, referer in todo_f:
+                try:
+                    cl.get(A._ascii(referer))
+                except Exception:
+                    pass
+                b = A._download(cl, url, referer)
+                if b is not None and len(b) <= MAX_FILE:
+                    k = _key(url)
+                    (root / "files" / (k + ".bin")).write_bytes(b)
+                    index["files"][k] = url
+                else:
+                    print(f"  ✗ 첨부 못 받음: {url[:120]}")
+        (root / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
+    meta = json.loads((root / "meta.json").read_text(encoding="utf-8"))
+    meta["filled_at"] = datetime.now(KST).isoformat(timespec="seconds")
+    meta["pages"], meta["files"] = len(index["pages"]), len(index["files"])
+    (root / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"자료: 화면 {meta['pages']}개 · 첨부 {meta['files']}개 — 이제 py tools/regress.py 로 비교")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="실제 공고 화면으로 하는 회귀 시험")
-    ap.add_argument("cmd", nargs="?", default="check", choices=["check", "capture", "accept"])
+    ap.add_argument("cmd", nargs="?", default="check", choices=["check", "capture", "accept", "fill"])
     ap.add_argument("--dir", default=str(DEFAULT_DIR), help="저장 자료 폴더(기본 = 저장소 옆 _근거/회귀시험)")
     ap.add_argument("--replace", action="store_true", help="capture: 옛 자료를 보관하고 새로 저장")
     a = ap.parse_args()
     if a.cmd == "capture":
         return capture(a.dir, a.replace)
+    if a.cmd == "fill":
+        return fill(a.dir)
     if a.cmd == "accept":
         _write_expected(a.dir, replay(a.dir))
         return 0

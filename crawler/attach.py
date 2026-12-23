@@ -478,6 +478,19 @@ def _lib_hits_text(text):
     return len(parsers._LIB_BODY_RE.findall(t))
 
 
+# 공단·재단의 NCS 직무기술서에는 직무와 상관없이 '기관 주요사업(체육문화·도서관·주차 …)' 칸이 붙는다 →
+# 사서와 무관한 직무 이름이 붙은 직무기술서는 사서·도서관 단서로 세지 않는다
+# (동대문구시설관리공단 '기간제근로자(수영지도, 사무)'가 도서관 공고로 잡힘, 2026-12-23).
+_JOBDESC_RE = re.compile(r"직무\s*(?:기술서|설명서|설명\s*자료)\s*[(\[〔【]\s*([^)\]〕】]+)")
+_LIB_POSITION_RE = re.compile(r"사서|도서|자료|열람|문헌|독서|북")
+
+
+def other_job_description(name):
+    """'직무기술서(수영지도).pdf'처럼 사서와 무관한 직무 이름이 붙은 직무기술서인가(이름 없는 직무기술서는 아님)."""
+    m = _JOBDESC_RE.search(name or "")
+    return bool(m) and not _LIB_POSITION_RE.search(m.group(1))
+
+
 def library_job_in_files(html, url, settings, posted=None, need=2):
     """본문이 공고문 첨부·그림뿐인 기관 공채(서초문화재단 '직원 채용 공고' — 공고문이 그림 7장, 2026-12-20)에서
     첨부 글자·그림 글자 인식으로 사서·도서관 자리를 센다 → (자리 있음?, 마감, 시작).
@@ -494,7 +507,7 @@ def library_job_in_files(html, url, settings, posted=None, need=2):
             cl.get(_ascii(url))
         except Exception:
             pass
-        for name, fu, kind in [f for f in files if f[2] == "text"][:MAX_FILES]:
+        for name, fu, kind in [f for f in files if f[2] == "text" and not other_job_description(f[0])][:MAX_FILES]:
             k, t = text_from_bytes(_download(cl, fu, url))
             if t:
                 texts.append(t)
