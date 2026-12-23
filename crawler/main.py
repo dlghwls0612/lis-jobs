@@ -8,6 +8,8 @@ lis-jobs (서울·경기 사서·기록관리 채용 수집기) — 진입점
         --only 기록관리 = 기록관리 탭(crawler/records, 옛 archivescrawler)만 수집
         ※ --limit/--only 부분수집은 jobs.partial.json 에만 쓴다(사이트용 jobs.json 보호).
           정말 덮어쓰려면 --write 를 함께.
+  --explain <파일> : 직접 수집 소스의 후보마다 수집·제외 이유를 JSON 으로 남긴다(점검용).
+          이때도 결과는 jobs.partial.json 에만 쓴다(사이트용 jobs.json 은 NAS 소관).
 """
 import argparse
 import hashlib
@@ -202,7 +204,15 @@ def _expand_url(url):
                .replace("{year_ago}", (today - timedelta(days=365)).isoformat()))
 
 
-def crawl(cfg, limit=None, only=None, details=True, out=OUT):
+def fail_streaks(fail_by_id, prev_streak, prev_fail_names):
+    """오늘 실패한 소스(id → 이름)마다 연속 실패 횟수. 어제 기록(meta.fail_streak)에 1을 더한다.
+    그 기록이 생기기 전 목록(첫날)은 어제 실패 이름(meta.failures)에 있으면 어제 1회로 본다.
+    오늘 성공한 소스는 기록에서 빠진다(= 0회로 돌아감)."""
+    return {fid: (prev_streak.get(fid) or (1 if name in prev_fail_names else 0)) + 1
+            for fid, name in fail_by_id.items()}
+
+
+def crawl(cfg, limit=None, only=None, details=True, out=OUT, explain=None):
     settings = cfg["settings"]
     sources = cfg["sources"]
     # 기록관리 탭은 전체 수집 때, 또는 --only 기록관리 로 그것만 돌릴 때 수집한다
@@ -223,14 +233,18 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
 
     # 직전 수집분 로드(수집 실패 시 재사용 · isNew 비교용)
     prev_jobs, prev_seen = [], {}
+    prev_streak, prev_fail_names = {}, set()   # 직전까지 연속 실패 횟수(소스 id → 회) · 직전 실패 이름
     if OUT.exists():
         try:
             _prev = json.load(open(OUT, encoding="utf-8-sig"))
             prev_jobs = _prev.get("jobs", [])
             # 최근 45일 동안 본 공고 기록(탭묶음:URL해시 → 처음 본 날) — 하루 빠졌다 다시 나와도 NEW·첫날 유지
             prev_seen = (_prev.get("meta") or {}).get("seen") or {}
+            prev_streak = (_prev.get("meta") or {}).get("fail_streak") or {}
+            prev_fail_names = set((_prev.get("meta") or {}).get("failures") or [])
         except Exception:
             pass
+    explain_rows = [] if explain else None   # --explain: 후보마다 수집·제외 이유
     # 비교는 모두 '정규 URL'(목록·검색 문맥 파라미터 제거) 기준 —
     # 게시판이 링크에 붙이는 문맥값이 바뀌어도 같은 공고로 인식된다(광명 bvLib 사례).
     prev_by_sid = {}
@@ -303,6 +317,9 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     # (수원시청 시간초과 12-20, 성남·포천 12-19, 사람인 12-18 …)가 다음 날까지 '수집 실패'로 남지 않게.
     work = list(sources)
     retried = set()
+    # 한 바퀴 끝의 재시도는 기다리는 시간을 두 배로 — 11-27~12-20 실패 11건 중 9건이 '응답 시간 초과'였고
+    # 모두 다음 날엔 정상이었다(느린 시간대의 일시 지연).
+    retry_timeout = settings.get("request", {}).get("timeout_seconds", 20) * 2
     attach.reset_budget()
     cand_urls_today = set()   # 오늘 어느 소스에서든 후보로 본 공고(걸러진 것 포함) — 포털 유지 판단용
     for i, s in enumerate(work):
@@ -318,7 +335,8 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         tag = f"[{s['region']}/{s['district']}] {s['name']}"
         src_url = _expand_url(s["url"])   # 검색기간 등 날짜 자리표시자를 오늘 기준으로
         try:
-            html = fetchmod.fetch(src_url, s["engine"], settings)
+            html = fetchmod.fetch(src_url, s["engine"], settings,
+                                  timeout=retry_timeout if s["id"] in retried else None)
         except Exception as e:
             if s["id"] not in retried:
                 retried.add(s["id"])
@@ -388,6 +406,18 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
         body_used = 0       # 제목에 직무가 없는 기관 공채의 본문 확인(상세 상한과 따로)
         attach_used = 0     # 첨부·외부 접수 페이지·그림 판독(상세 상한과 따로)
         expired_urls = set()  # 오늘 마감일을 확인해 뺀 공고 — 어제 있던 공고가 빠진 이유가 설명됨
+        # 후보가 빠진 이유별 수. 예전 로그는 '0건 (후보 19)'만 찍어서 '공고가 없음'인지 '놓침'인지를
+        # 로그만으로는 알 수 없었다(2026-12-23) → 이유를 세어 그 줄에 붙인다.
+        drops = Counter()
+
+        def _why(c, reason, dl=None, opened=False):
+            if reason != "수집":
+                drops[reason] += 1
+            if explain_rows is not None:
+                explain_rows.append({"sid": s["id"], "source": s["name"], "engine": s["engine"],
+                                     "why": reason, "title": c.get("title"), "url": c.get("url"),
+                                     "posted": c.get("posted"), "deadline": dl, "opened": opened})
+
         for c in cands:
             # 목록이 말줄임(…)으로 자른 제목은 상세에서 전체 제목을 먼저 회수한다 —
             # 결과공고 판정어('합격자')가 잘려 나가면 필터를 빠져나간다(광명 '서류전형 합…').
@@ -407,13 +437,16 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             title = c["title"]
             if classify.is_result_post(title, settings):
                 results += 1
+                _why(c, "결과글")
                 continue
             # 제목 연도가 재작년 이전이면 옛 글(게시판 상단 고정·검색 결과에 남은 2020년 공고 등)
             ty = parsers.title_year(title)
             if ty and ty < _now().year - 1:
+                _why(c, "옛 연도")
                 continue
             # 사람인 '도서관사서' 분류에 섞여 오는 학원·영업 공고 — 잡코리아와 같은 배제어(2026-12-20)
             if is_saramin and parsers.portal_lib_excluded(title):
+                _why(c, "포털 배제어")
                 continue
             if _needs_library_kw(s) and not (
                 classify.is_library_relevant(title, settings) or "사서" in title or "도서관" in title):
@@ -424,12 +457,15 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
                     # 24일 내내 놓침, 2026-12-20) → 이런 제목만 상세를 열어 본문의 사서·도서관 자리를 확인.
                     if not (details and not api and body_used < BODY_CAP
                             and parsers.GENERIC_JOB_TITLE_RE.search(title)):
+                        _why(c, "본문 확인 상한" if (details and not api and parsers.GENERIC_JOB_TITLE_RE.search(title))
+                             else "도서관 무관")
                         continue
                     body_used += 1
                     try:
                         time.sleep(delay)
                         dhtml = fetchmod.fetch(c["url"], s["engine"], settings)
                     except Exception:
+                        _why(c, "본문 열기 실패")
                         continue
                     if not parsers.body_has_library_job(dhtml, list_html0):
                         # 본문이 공고문 첨부·그림뿐이면 그것까지 읽어 사서·도서관 자리를 확인한다
@@ -444,19 +480,23 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
                                 lib_hit = False
                         if not lib_hit:
                             dhtml = None
+                            _why(c, "본문에 사서 자리 없음", opened=True)
                             continue
                         print(f"    ▸ 첨부·그림에서 사서·도서관 자리 확인: {title[:40]}")
                 elif not any(k in title for k in parsers.SARAMIN_LIB_TITLE_WORDS):
                     body_url = parsers.saramin_detail_url(c["url"])
                     if not (details and body_url and details_used < DETAIL_CAP):
+                        _why(c, "본문 확인 상한" if (details and body_url) else "도서관 무관")
                         continue
                     details_used += 1
                     try:
                         time.sleep(delay)
                         if not parsers.saramin_body_has_librarian(
                                 fetchmod.fetch(body_url, "httpx", settings)):
+                            _why(c, "본문에 사서 자리 없음")
                             continue
                     except Exception:
+                        _why(c, "본문 열기 실패")
                         continue
 
             deadline = c.get("deadline")   # 사람인은 D-day에서 이미 확보
@@ -466,9 +506,11 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             # 마감일을 못 읽은 채 안전만료로 조용히 사라졌다.
             appoint = parsers.appointment_date_from_title(title)
             if appoint and classify.is_expired(appoint):
+                _why(c, "임용일 지남", dl=appoint)
                 continue   # 임용일이 지남 = 접수는 확실히 종료
             title_dl = parsers.deadline_from_title(title, c["posted"], _now().year)
             if deadline is None and classify.is_expired(title_dl):
+                _why(c, "마감 지남(제목)", dl=title_dl, opened=dhtml is not None)
                 continue   # 제목에 박힌 마감일이 이미 지남
 
             open_start = None
@@ -517,12 +559,14 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
 
             if classify.is_expired(deadline):
                 expired_urls.add(parsers.canon_url(c["url"]))
+                _why(c, "마감 지남", dl=deadline, opened=dhtml is not None)
                 continue
             # 게시일이 없으면 '처음 수집한 날'을 안전만료 기준으로 —
             # 날짜가 하나도 없는 항목이 목록에 영구히 남는 것 방지(오수집·재게시 잔류 차단)
             canon = parsers.canon_url(c["url"])
             first_seen = _first_seen(canon)
             if deadline is None and classify.is_safety_expired(c["posted"] or first_seen, settings):
+                _why(c, "안전만료(마감일 모름)", opened=dhtml is not None)
                 continue
 
             # 접수 시작일이 미래면 '접수예정'
@@ -547,6 +591,7 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
                 "scrapedAt": _now().isoformat(timespec="seconds"),
             })
             kept += 1
+            _why(c, "수집", dl=deadline, opened=dhtml is not None)
 
         status = "OK" if kept else "ZERO"
         # 상세 진입 상한에 걸린 소스 = 마감일을 못 읽은 공고가 생겼을 수 있다.
@@ -555,8 +600,11 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
             capped.append({"id": s["id"], "name": s["name"], "cands": len(cands)})
             health.append((s["id"], "DETAIL_CAP",
                            f"상세 진입 {DETAIL_CAP}건 상한 도달 — 나머지는 마감일 미확인"))
-        health.append((s["id"], status, f"cands={len(cands)} kept={kept} pages={pages_used}"))
-        print(f"  {'✓' if kept else '·'} {tag}: {kept}건" + (f" (후보 {len(cands)})" if not kept and cands else ""))
+        why_txt = "·".join(f"{k} {v}" for k, v in drops.most_common())
+        health.append((s["id"], status, f"cands={len(cands)} kept={kept} pages={pages_used}"
+                       + (f" — {why_txt}" if why_txt and not kept else "")))
+        print(f"  {'✓' if kept else '·'} {tag}: {kept}건"
+              + (f" (후보 {len(cands)}" + (f" — {why_txt}" if why_txt else "") + ")" if not kept and cands else ""))
         # '공고 없음'인가 '못 읽음'인가 — 목록에 보이는 공고 행 수와 후보 수를 비교한다.
         # 0건만 보면 '절반 넘게 못 읽는' 부분 실패(의정부·안성 등)를 놓치므로 비율로 본다.
         # 도서관 키워드가 필수인 소스(시청 통합 게시판 등)는 도서관 공고 행만 세어 비교한다
@@ -768,6 +816,16 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     fail_names = sorted({f["name"] for f in failures})
     if fail_names:
         print(f"\n⚠ 수집 실패/구조변경 의심 {len(fail_names)}곳(이전 목록 {reused}건 재사용): " + ", ".join(fail_names))
+    # 같은 곳이 연달아 실패하면 일시 장애가 아니라 주소·구조가 바뀐 진짜 고장일 수 있다(양주 9월 4회 연속 =
+    # 도메인 폐쇄, 경기 교육도서관 10월 3회 연속 = 게시판 이전). 이전 목록 재사용 덕에 화면엔 티가 안 나므로
+    # 연속 횟수를 meta 에 이어 적고 2회째부터 따로 알린다(2026-12-23).
+    fail_by_id = {f["id"]: f["name"] for f in failures}
+    fail_streak = fail_streaks(fail_by_id, prev_streak, prev_fail_names)
+    long_fail = sorted(((fail_by_id[fid], n) for fid, n in fail_streak.items() if n >= 2), key=lambda x: -x[1])
+    if long_fail:
+        print(f"\n[연속 실패] {len(long_fail)}곳 — 하루짜리 장애가 아니라 주소·구조 변경일 수 있음:")
+        for name, n in long_fail:
+            print(f"  · {name} — {n}회 연속")
     if unreadable:
         # 이모지(4바이트)는 NAS 콘솔에서 깨져서 로그를 못 읽는다 → 대괄호 표기로
         print(f"\n[파서 점검 필요] {len(unreadable)}곳 — 목록에 보이는 공고를 제대로 못 읽음:")
@@ -789,10 +847,14 @@ def crawl(cfg, limit=None, only=None, details=True, out=OUT):
     _report(health, len(uniq), results)
     tee = sys.stdout if isinstance(sys.stdout, _Tee) else None
     write(cfg, uniq, fail_names, out=out, unreadable=unreadable, rec_count=rec_count,
-          log=tee.text() if tee else None, seen=seen)
+          log=tee.text() if tee else None, seen=seen, fail_streak=fail_streak)
+    if explain_rows is not None and explain:
+        Path(explain).write_text(json.dumps(explain_rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"후보별 수집·제외 이유 {len(explain_rows)}건 → {explain}")
 
 
-def write(cfg, jobs, failures=None, out=OUT, unreadable=None, rec_count=None, log=None, seen=None):
+def write(cfg, jobs, failures=None, out=OUT, unreadable=None, rec_count=None, log=None, seen=None,
+          fail_streak=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "meta": {
@@ -812,6 +874,8 @@ def write(cfg, jobs, failures=None, out=OUT, unreadable=None, rec_count=None, lo
         payload["meta"]["log"] = log     # 그날 수집 로그 전문(사이트 화면에는 안 씀)
     if seen:
         payload["meta"]["seen"] = seen   # 최근 45일 본 공고(NEW·처음 본 날 판정용, 화면에는 안 씀)
+    if fail_streak:
+        payload["meta"]["fail_streak"] = fail_streak   # 오늘 실패한 소스의 연속 실패 횟수(다음 수집이 이어 셈)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(f"\n{out.name} 작성: {out} (공고 {len(jobs)}건)")
@@ -851,6 +915,8 @@ def main():
     ap.add_argument("--no-details", action="store_true")
     ap.add_argument("--write", action="store_true",
                     help="--limit/--only 부분수집 결과로 docs/data/jobs.json 을 덮어쓴다(위험)")
+    ap.add_argument("--explain", type=str,
+                    help="직접 수집 후보마다 수집·제외 이유를 이 파일(JSON)에 남긴다(점검용, 결과는 jobs.partial.json)")
     args = ap.parse_args()
 
     cfg = load()
@@ -868,12 +934,13 @@ def main():
         # 일부 소스만 돌린 결과를 jobs.json 에 쓰면 나머지 도서관 공고가 전부 날아간다.
         # (재사용 안전장치는 '수집 실패' 소스만 살리므로, 아예 안 돈 소스는 못 살린다)
         out = OUT
-        if (args.limit or args.only) and not args.write:
+        if (args.limit or args.only or args.explain) and not args.write:
             out = PARTIAL_OUT
-            print(f"\n※ 부분 수집(--limit/--only) — 사이트용 {OUT.name} 은 건드리지 않고"
+            print(f"\n※ 부분 수집(--limit/--only) 또는 점검(--explain) — 사이트용 {OUT.name} 은 건드리지 않고"
                   f" {PARTIAL_OUT.name} 에만 씁니다. 정말 덮어쓰려면 --write 를 추가하세요.")
         print("\n=== 수집 시작 ===")
-        crawl(cfg, limit=args.limit, only=args.only, details=not args.no_details, out=out)
+        crawl(cfg, limit=args.limit, only=args.only, details=not args.no_details, out=out,
+              explain=args.explain)
     else:
         summarize(cfg)
         if not OUT.exists():

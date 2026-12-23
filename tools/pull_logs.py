@@ -89,7 +89,21 @@ def main():
                 lines.append(f"{at} | {jc:>4} | {rec if rec is not None else '-':>8} | {len(fails):>4} | "
                              f"{len(unread):>8} | {'있음' if has_log else '없음'} | {', '.join(fails)}")
             cur -= timedelta(days=1)
-    (out / "_요약.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # 같은 곳 반복 실패(최근 30일) — 하루짜리 일시 장애와 진짜 고장(주소·구조 변경)을 가르는 단서.
+    # 예전엔 요약표를 눈으로 훑어 세야 했다(932번 조사: 양주 5회·부천시청 3회 …, 2026-12-23). 하루 여러 번 수집해도 1회.
+    top = []
+    if summary:
+        cutoff = (date.fromisoformat(max(days)) - timedelta(days=30)).isoformat()
+        cnt = {}
+        for at, _jc, _rec, fails, *_rest in summary:
+            if at[:10] > cutoff:
+                for n in fails:
+                    cnt.setdefault(n, set()).add(at[5:10])
+        rep = sorted(((n, sorted(ds)) for n, ds in cnt.items() if len(ds) >= 2), key=lambda x: (-len(x[1]), x[0]))
+        top = ["최근 30일 2회 이상 실패한 곳: " + ("없음" if not rep else f"{len(rep)}곳")]
+        top += [f"  · {n}: {len(ds)}회 ({', '.join(ds)})" for n, ds in rep]
+        top.append("")
+    (out / "_요약.txt").write_text("\n".join(top + lines) + "\n", encoding="utf-8")
     msg = f"수집 기록 {len(summary)}건 확인 · 새 로그 파일 {made}개" + ("" if ref != "HEAD" else " (GitHub 연결 실패 — 이 PC 이력만)")
     print(f"{msg} · 저장 위치: {out}")
     return out, msg

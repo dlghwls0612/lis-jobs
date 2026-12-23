@@ -1,64 +1,50 @@
-# GitHub 셋업 가이드 (매일 자동 수집 + 무료 웹사이트)
+# 수집 작업 설정·점검 안내 (Synology NAS)
 
-비개발자 기준, 마우스 위주로 따라할 수 있게 정리했어요. 약 10분.
+수집은 집의 Synology NAS(DS720+, DSM 7)가 매일 05:00(한국 시간)에 한다. 한국 가정 IP 라 관공서·교육청
+사이트가 막지 않는다. GitHub Actions·해외 클라우드는 상당수가 막는다(2026-09 실측) — 오라클 무료 서버는
+한국 리전을 고를 수 없어 채택하지 않았다.
 
-> 핵심 결과: `https://<내아이디>.github.io/<레포이름>/` 주소로 사이트가 뜨고,
-> **매일 새벽 5시(KST) 자동으로 공고가 갱신**됩니다. 비용 0원.
+## 1) 작업 위치
+- DSM → 제어판 → 작업 스케줄러 → 사용자 정의 스크립트 작업. 사용자 `root`, 매일 05:00.
+- 작업 이름은 영문만 된다(한글이면 저장되지 않음).
+- 수동 실행: 작업을 고르고 「실행」. 몇십 분 뒤 GitHub 에 `nas-bot` 커밋이 생기면 끝난 것이다.
 
----
+## 2) 스크립트가 하는 일(순서)
+1. 도커 컨테이너를 띄운다: `mcr.microsoft.com/playwright/python:v1.61.0-jammy`(헤드리스 크롬 포함), 메모리 상한 1.5GB, 끝나면 지움(`--rm`).
+2. 컨테이너 안에서 git 이 없으면 설치하고, 이 저장소 최신본을 받는다(`git clone --depth 1`).
+3. 공고문 그림 글자 인식 프로그램을 설치한다(실패해도 계속 — 그림 판독만 건너뜀):
+   `(apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-kor) || echo "OCR install failed - continuing without image reading"`
+4. 파이썬 부품을 설치한다:
+   `pip install -q -r requirements.txt || pip install -q httpx beautifulsoup4 lxml pyyaml python-dateutil playwright==1.61.0`
+5. 수집: `python -m crawler.main --crawl` → `docs/data/jobs.json`(그날 로그 전문이 meta.log 에 들어감).
+6. `nas-bot` 이름으로 `docs/data/jobs.json` 만 커밋하고 토큰으로 푸시한다.
+7. 화면 출력은 NAS 의 `/volume1/docker/lis-jobs.log` 에 남는다(File Station 으로 열람).
 
-## 1) 레포(저장소) 만들기 — **반드시 Public**
-1. github.com 로그인 → 우상단 **+** → **New repository**
-2. Repository name: 예) `library-jobs`
-3. **Public 선택** (중요! Public이어야 Actions 무제한 + Pages 무료)
-4. **Create repository**
+3·4번은 2026-12-20 에 바꾼 두 줄이다(그 전에는 부품을 직접 나열한 pip 줄 하나).
+`requirements.txt` 를 고치면 NAS 도 다음 수집부터 그대로 따른다. 컨테이너 이미지 판(1.61)을 바꾸려면
+`requirements.txt` 의 `playwright==` 판도 같이 바꿔야 한다.
 
-> Private로 하면 자동수집 시간이 제한되고 Pages가 유료라 꼭 Public.
+## 3) 토큰
+- GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
+  저장소는 `lis-jobs` 하나, 권한은 Contents: Read and write.
+- 바꿀 때: 새 토큰을 만들고 → NAS 스크립트의 푸시 줄에서 토큰 부분만 바꾸고 → 수동 실행으로 푸시를 확인한 뒤 → 옛 토큰을 Revoke.
+- 토큰은 이 저장소(공개)나 기록에 절대 적지 않는다.
 
-## 2) 파일 올리기
-`lis-jobs` 폴더 안의 **모든 파일/폴더**를 올립니다.
-- 방법 A (쉬움): 레포 첫 화면 → **uploading an existing file** → `lis-jobs` 안의 내용물을 통째로 드래그 → **Commit changes**
-  - 폴더 구조가 유지되도록 **폴더째** 끌어다 놓으세요. 특히 숨은 폴더 `.github/workflows/crawl.yml` 가 꼭 포함돼야 합니다.
-- 방법 B (git 익숙하면): `git init && git add . && git commit -m init && git remote add origin ... && git push`
+## 4) 잘 돌고 있는지 보는 법
+- GitHub 커밋 목록에 매일 `nas-bot` 의 `auto: jobs.json update` 가 있다.
+- 사이트 아래쪽 수집 시각이 오늘 05시대다.
+- 로컬 PC: `tools/pull_logs.py`(예약 작업, 매일 08:00)가 저장소 옆 `수집로그/` 에 날짜별 로그와 `_요약.txt` 를 쌓는다.
+  요약표 맨 위에 최근 30일 동안 두 번 넘게 실패한 곳이 나온다.
+- 로그 기호 뜻은 README 의 「수집 로그 읽기」.
 
-올린 뒤 레포에 이런 게 보이면 정상: `crawler/`, `docs/`, `sources.yaml`, `requirements.txt`, `.github/workflows/crawl.yml`
+## 5) GitHub Pages
+Settings → Pages → Source: Deploy from a branch → Branch: `main` / 폴더 `/docs`.
 
-## 3) Actions 쓰기 권한 켜기 (커밋 허용)
-1. 레포 **Settings** → 좌측 **Actions** → **General**
-2. 맨 아래 **Workflow permissions** → **Read and write permissions** 선택 → **Save**
-
-> 이게 있어야 자동수집 결과(jobs.json)를 레포에 저장할 수 있어요.
-
-## 4) 웹사이트(Pages) 켜기
-1. **Settings** → 좌측 **Pages**
-2. **Source**: *Deploy from a branch*
-3. **Branch**: `main` / 폴더 **`/docs`** 선택 → **Save**
-4. 1~2분 뒤 상단에 사이트 주소가 뜹니다: `https://<내아이디>.github.io/<레포이름>/`
-   - 지금은 올려둔 스냅샷(38건)이 보여요. 다음 단계에서 최신으로 갱신됩니다.
-
-## 5) 첫 자동수집 실행 (수동 버튼)
-1. 상단 **Actions** 탭 → (처음이면) *I understand my workflows, enable them* 클릭
-2. 왼쪽 **도서관 채용 크롤 (매일)** → 오른쪽 **Run workflow** → **Run workflow**
-3. 10~20분 기다리기 (Playwright 설치 + 99개 소스 수집). 초록 체크 뜨면 성공
-4. `docs/data/jobs.json` 이 갱신되고, 잠시 뒤 사이트에 **최신 공고**가 반영됩니다
-   - 이때 경기·사서교사 등 Playwright 필요 소스까지 채워져요
-
-## 6) 끝! 이후는 자동
-- 매일 **새벽 5시(KST)** 자동 실행 → 사이트 자동 갱신
-- 언제든 Actions 탭에서 **Run workflow**로 즉시 갱신 가능
-
----
-
-## 문제가 생기면
-- **Actions 빨간 X**: 로그 열어 어느 단계인지 확인. 대개 `pip install` 또는 `playwright install` 네트워크 일시 오류 → 재실행(Run workflow)로 해결
-- **사이트가 404**: Pages 설정에서 폴더가 `/docs` 인지 확인, 1~2분 대기
-- **jobs.json이 안 바뀜**: 3) 권한(Read and write) 확인
-- **특정 도서관이 안 뜸**: 그 사이트가 개편됐을 수 있음 → 나에게 "○○ 크롤러 고쳐줘" 하면 sources.yaml 한 줄 수정으로 해결
-
-## 로컬에서 미리 돌려보기(선택)
-```bash
-pip install -r requirements.txt
-python -m playwright install chromium
-python -m crawler.main --crawl        # docs/data/jobs.json 생성
-# docs/index.html 을 브라우저로 열면 확인 (혹은 python -m http.server 로 docs 서빙)
-```
+## 6) 문제가 생기면
+- **사이트가 안 바뀜·Actions 에 빨간 X(`pages build and deployment`)**: GitHub 쪽 일시 오류인 경우가 대부분이다.
+  빈 커밋을 푸시하면 다시 배포된다(2026-11-12, 12-14 사례).
+- **사이트에 「수집 실패」 표시**: 그 소스가 응답하지 않은 날이다. 다음 수집에서 저절로 풀리는 경우가 대부분이고,
+  로그에 `[연속 실패]` 가 이어지면 그 사이트 주소·구조가 바뀐 것이니 sources.yaml 을 고친다.
+- **크롬이 죽음(메모리)**: 스크립트의 `-m 1536m` 을 `-m 2048m` 으로.
+- **docker 명령을 못 찾음**: `/usr/local/bin/docker` 전체 경로로.
+- **GitHub Actions 의 「lis-jobs 채용 수집 (매일)」**: 누르지 않는다. 미국 IP 수집이 NAS 목록을 덮어쓴다.

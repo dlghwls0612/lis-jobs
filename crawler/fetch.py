@@ -114,11 +114,12 @@ def close():
         _pw = None
 
 
-def fetch(url, engine, settings):
+def fetch(url, engine, settings, timeout=None):
     req = settings.get("request", {})
     # sources.yaml 의 timeout_seconds 를 그대로 사용(예전 12초 캡 때문에 느린 사이트가
-    # 매번 fetch 실패로 떨어졌음 — 예: 한국만화영상진흥원 playwright 12s 타임아웃)
-    timeout = req.get("timeout_seconds", 20)
+    # 매번 fetch 실패로 떨어졌음 — 예: 한국만화영상진흥원 playwright 12s 타임아웃).
+    # timeout 을 주면 그 값(한 바퀴 끝 재시도는 두 배로 기다림, main.py)
+    timeout = timeout or req.get("timeout_seconds", 20)
     ua = req.get("user_agent", DEFAULT_UA)
     retries = min(req.get("retries", 2), 1)
     if engine == "playwright":

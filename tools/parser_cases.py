@@ -221,5 +221,11 @@ check("목록 자신 링크('#none')는 공고 아님", P.is_self_link(LU + "#no
 check("SPA 상세 경로('#/bbs/…')는 공고", P.is_self_link("https://lib.example.kr/main.do#/bbs/view/12", {"https://lib.example.kr/main.do"}), False)
 check("다른 주소는 공고", P.is_self_link("https://www.bucheon.go.kr/site/program/board/basicboard/view?boardtypeid=26756&idx=9", {LU}), False)
 
+# ── 연속 실패 횟수(crawler/main.py fail_streaks, 2026-12-23) ──────────
+from crawler import main as M  # noqa: E402
+check("연속 실패: 어제까지 2회 + 오늘 실패 → 3회", M.fail_streaks({"a": "A"}, {"a": 2}, set()), {"a": 3})
+check("연속 실패: 기록 생기기 전 첫날, 어제 실패 이름에 있음 → 2회", M.fail_streaks({"a": "A"}, {}, {"A"}), {"a": 2})
+check("연속 실패: 어제는 성공 → 1회", M.fail_streaks({"b": "B"}, {"a": 2}, {"A"}), {"b": 1})
+
 print(f"\n{'실패 ' + str(len(fails)) + '건' if fails else '전부 통과'}")
 sys.exit(1 if fails else 0)
