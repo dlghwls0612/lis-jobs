@@ -1,6 +1,6 @@
 # 수집 작업 설정·점검 안내 (Synology NAS)
 
-수집은 집의 Synology NAS(DS720+, DSM 7)가 매일 05:00(한국 시간)에 한다. 한국 가정 IP 라 관공서·교육청
+수집은 국내 IP의 Synology NAS(DSM 7)가 매일 05:00(한국 시간)에 한다. 국내 IP 라 관공서·교육청
 사이트가 막지 않는다. GitHub Actions·해외 클라우드는 상당수가 막는다(2026-09 실측) — 오라클 무료 서버는
 한국 리전을 고를 수 없어 채택하지 않았다.
 
@@ -18,7 +18,7 @@
    `pip install -q -r requirements.txt || pip install -q httpx beautifulsoup4 lxml pyyaml python-dateutil playwright==1.61.0`
 5. 수집: `python -m crawler.main --crawl` → `docs/data/jobs.json`(그날 로그 전문이 meta.log 에 들어감).
 6. `nas-bot` 이름으로 `docs/data/jobs.json` 만 커밋하고 토큰으로 푸시한다.
-7. 화면 출력은 NAS 의 `/volume1/docker/lis-jobs.log` 에 남는다(File Station 으로 열람).
+7. 화면 출력은 스크립트 끝에 적힌 NAS 의 로그 파일에 남는다(File Station 으로 열람).
 
 3·4번은 2026-12-20 에 바꾼 두 줄이다(그 전에는 부품을 직접 나열한 pip 줄 하나).
 `requirements.txt` 를 고치면 NAS 도 다음 수집부터 그대로 따른다. 컨테이너 이미지 판(1.61)을 바꾸려면

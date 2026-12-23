@@ -7,7 +7,7 @@ LIS = Library and Information Science(문헌정보학). 도서관에만 묶이�
 (https://dlghwls0612.github.io/lis-jobs/)가 탭별(서울·경기·사서교사·기록관리)로 보여 준다.
 
 ## 운영 구조
-- **수집 = 집의 Synology NAS**(한국 가정 IP). 매일 05:00(한국 시간) DSM 작업 스케줄러가 도커 컨테이너에서
+- **수집 = 국내 IP의 Synology NAS.** 매일 05:00(한국 시간) DSM 작업 스케줄러가 도커 컨테이너에서
   이 저장소를 새로 받아 `python -m crawler.main --crawl` 을 돌리고, 결과 `docs/data/jobs.json` 만
   `nas-bot` 이름으로 커밋·푸시한다. 작업 설정·점검법은 [SETUP.md](SETUP.md).
 - **배포 = GitHub Pages**(`main` 브랜치의 `/docs`). 푸시되면 몇 분 안에 사이트가 바뀐다.
